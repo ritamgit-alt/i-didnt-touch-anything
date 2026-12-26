@@ -4,10 +4,12 @@ Runs on `desk`. One visitor at a time gets Dad's computer, because a restore wou
 A visitor's line is shown only to them. It is never logged, but it stays in the save taken before each repair,
 because a front desk has no permission to delete saves. Delete those by hand when the contest is over.
 """
-import collections, hashlib, http.client, itertools, json, os, random, secrets, threading, time, traceback
+import collections, hashlib, http.client, itertools, json, mimetypes, os, random, secrets, threading, time, traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-import dad_side as d, repair as r, sorter, sprites as s
+from urllib.parse import unquote
+import box, dad_side as d, repair as r, sorter, sprites as s
 from line import clean
+from notebook import Notebook
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DAD_HOST = "http--dads-computer--default.sprite.internal"
@@ -25,6 +27,7 @@ class Desk:
         self.pressing = threading.Lock()                 # held while a button is being pressed on Dad's computer
         self.ready, self.good, self.good_id, self.since_save, self.n = False, None, None, 0, 0
         self.boot = int(time.time())
+        self.book, self.notes = Notebook(h["items"] for h in history() if h.get("items") and "steps" in h), {}     # rounds from before there was a notebook have no "steps"
 
     # --- visitors ---
     def join(self, line, who):
@@ -33,8 +36,8 @@ class Desk:
             if day != self.day: self.day, self.today = day, 0; self.starts.clear()
             mine = self.starts[who] = [x for x in self.starts[who] if t - x < 3600]
             if who and len(mine) >= PER_HOUR: return None, "You have been Dad three times this hour. Let him have a sit down."
-            if self.today >= PER_DAY: return None, "He has had enough visitors for one day. Come back tomorrow."
-            if len(self.queue) >= MAX_QUEUE: return None, "There is a long queue to be Dad. Try again in a few minutes."
+            if self.today >= PER_DAY: return None, "He has had enough visitors for one day."
+            if len(self.queue) >= MAX_QUEUE: return None, "There is a long queue to be Dad."
             mine.append(t); self.today += 1; key = secrets.token_urlsafe(18)
             self.queue[key] = {"key": key, "line": line, "phase": "waiting", "seen": t, "looked": False, "day": day, "voicemail": random.randint(1, 5), "events": [], "stop": threading.Event()}
             return key, None
@@ -69,6 +72,12 @@ class Desk:
             if self.since_save >= 80: raise
             traceback.print_exc(); s.restore(s.DAD, self.good_id); r.wait_for_desktop(s.DAD)      # the old save is still good
 
+    def put_notes(self):
+        """Stick the notebook's advice on Dad's screen. Real files, so a restore wipes them and they are put back each time."""
+        new = self.book.files(); r.write(s.DAD, new, [p for p in self.notes if p not in new]); self.notes = new
+
+    def ready_again(self): self.tidy(); self.put_notes()
+
     def until_done(self, job):
         """Nobody gets Dad's computer until this has worked."""
         for wait in itertools.chain((5, 20), itertools.repeat(60)):
@@ -84,14 +93,14 @@ class Desk:
         return self.queue.pop(k) if k else None
 
     def work(self):
-        self.until_done(lambda: (s.destroy_practice(), self.fresh())); print("ready", self.good_id, flush=True)
+        self.until_done(lambda: (s.destroy_practice(), self.fresh(), self.put_notes())); print("ready", self.good_id, flush=True)
         while True:
             with self.lock: self.now = self.next_visitor()
             if not self.now: time.sleep(0.3); continue
             try: self.round(self.now)
             except Exception: traceback.print_exc(); self.now["events"].append({"step": "broken", "put_back": False}); self.now["phase"] = "done"; time.sleep(8)
             with self.lock: self.now["line"] = ""; self.now["phase"] = "over"
-            self.until_done(self.tidy)
+            self.until_done(self.ready_again)
             with self.lock: self.now = None
 
     def round(self, v):
@@ -104,11 +113,11 @@ class Desk:
         wait(PLAY)
         with self.lock: v["phase"] = "repairing"
         with self.pressing: pass                                         # let a last-second press finish first
-        t0 = time.time(); self.n += 1; note = {"round": self.n}
-        def tell(step, info): v["events"].append({"step": step, **info})
+        t0 = time.time(); self.n += 1; note = {"round": self.n, "steps": {}}; changes = []
+        def tell(step, info): v["events"].append({"step": step, **info}); note["steps"][step] = round(time.time() - t0, 1)
         try:
-            for step, info in r.repair(self.good, self.good_id, f"r-{self.boot}-{self.n}", sorter.sort):
-                if step == "sorted": note.update(model=info["model"], items=[[c["path"].split("/")[-1], c["verdict"]] for c in info["changes"] if not c["path"].startswith("Documents/Letter")])
+            for step, info in r.repair(self.good, self.good_id, f"r-{self.boot}-{self.n}", sorter.sort, self.notes):
+                if step == "sorted": changes = info["changes"]; note.update(model=info["model"], items=[[c["path"].split("/")[-1], c["verdict"]] for c in info["changes"] if not c["path"].startswith("Documents/Letter")])
                 tell(step, info)
                 if step == "restored": time.sleep(4.5)                    # the letter is there, the line is not
         except Exception as e:
@@ -116,19 +125,36 @@ class Desk:
             try: s.restore(s.DAD, self.good_id); r.wait_for_desktop(s.DAD); s.run(s.DAD, d.PRESS, json.dumps([["/line", {"line": v["line"]}]])); back = True
             except Exception: traceback.print_exc(); back = False
             tell("broken", {"put_back": back})
-        note["seconds"] = round(time.time() - t0, 1); print("round", json.dumps(note), flush=True)
+        note["seconds"] = round(time.time() - t0, 1)
+        if note.get("items"): self.remember(t0, note, changes, tell)
+        print("round", json.dumps(note), flush=True)
         with open(os.path.join(HERE, "history.jsonl"), "a") as f: f.write(json.dumps({"at": int(t0), **note}) + "\n")
         v["phase"] = "done"; wait(ADMIRE)
+
+
+    def remember(self, at, note, changes, tell):
+        """After the repair: the notebook, the notes on the screen and the family's report. None of it can spoil a repair."""
+        lines = self.book.learn(note["items"])
+        if "failed" in note: return
+        try: self.put_notes(); tell("noted", {"lines": lines})
+        except Exception: traceback.print_exc()
+        try:
+            name, text = box.report(at, note["seconds"], changes, lines); note["box"] = box.file(name, text, self.book.text())
+            tell("report", {"text": text, "filed": note["box"], "name": name})
+        except Exception: traceback.print_exc()
 
 
 def today(): return time.strftime("%Y-%m-%d", time.gmtime())
 
 
-def rounds_today():
-    """Counted from the history file, because a machine that sleeps for long forgets what was in memory."""
+def history():
+    """Every round so far, from a file, because a machine that sleeps for long forgets what was in memory."""
     try: lines = open(os.path.join(HERE, "history.jsonl")).read().splitlines()
-    except FileNotFoundError: return 0
-    return sum(time.strftime("%Y-%m-%d", time.gmtime(json.loads(l)["at"])) == today() for l in lines if l.endswith("}"))
+    except FileNotFoundError: return []
+    return [json.loads(l) for l in lines if l.endswith("}")]
+
+
+def rounds_today(): return sum(time.strftime("%Y-%m-%d", time.gmtime(h["at"])) == today() for h in history())
 
 
 desk = Desk()
@@ -143,7 +169,7 @@ class Page(BaseHTTPRequestHandler):
         if not isinstance(body, bytes): body = json.dumps(body, ensure_ascii=False).encode()
         self.send_response(code)
         head = {"content-type": kind, "content-length": len(body), "cache-control": "no-store", "x-content-type-options": "nosniff", "referrer-policy": "no-referrer",
-                "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; frame-ancestors 'self'"}
+                "content-security-policy": "default-src 'self'; img-src 'self' data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; frame-ancestors 'self'"}
         if cookie is not None: head["set-cookie"] = f"dad={cookie}; Path=/; HttpOnly; SameSite=Lax; Max-Age={1800 if cookie else 0}"
         for k, v in head.items(): self.send_header(k, str(v))
         self.end_headers(); self.wfile.write(body)
@@ -165,6 +191,9 @@ class Page(BaseHTTPRequestHandler):
         if path == "/me": return self.answer(200, desk.look(self.key()))
         if path.startswith("/audio/") and path[7:] in {f"vm{i}.mp3" for i in range(1, 6)} | {"fixed.mp3"}:
             return self.answer(200, open(os.path.join(HERE, "audio", path[7:]), "rb").read(), "audio/mpeg")
+        if path.startswith("/replay/"):                  # the same page with a pretend computer, for when he has had enough visitors
+            f = os.path.realpath(os.path.join(HERE, "replay", unquote(path[8:]))); f = os.path.join(f, "index.html") if os.path.isdir(f) else f
+            if f.startswith(os.path.realpath(os.path.join(HERE, "replay")) + os.sep) and os.path.isfile(f): return self.answer(200, open(f, "rb").read(), mimetypes.guess_type(f)[0] or "application/octet-stream")
         if path.startswith("/dad/") and desk.owns(self.key()): return self.dad("GET", path[4:])
         self.answer(404, {"error": "Nothing here."})
 
@@ -180,7 +209,7 @@ class Page(BaseHTTPRequestHandler):
             ip = self.headers.get("fly-client-ip")       # without it everyone would look like one person, so only the daily limit counts
             who = hashlib.sha256(SALT + ip.encode()).hexdigest() if ip else None
             key, no = desk.join(line, who)
-            return self.answer(200, {"ok": True}, cookie=key) if key else self.answer(429, {"error": no})
+            return self.answer(200, {"ok": True}, cookie=key) if key else self.answer(429, {"error": no, **({"replay": "replay/"} if os.path.exists(os.path.join(HERE, "replay", "index.html")) else {})})
         if self.path == "/enough": desk.enough(self.key()); return self.answer(200, {"ok": True}, cookie="" if body == b"leave" else None)
         if self.path.startswith("/dad/do/"):
             if desk.owns(self.key()):

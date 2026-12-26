@@ -2,7 +2,7 @@
 
 The sorter only gives opinions. The rules in `overrule` and the checks at the end have the last word.
 """
-import base64, json, time
+import base64, hashlib, json, time
 import sprites as s, dad_side as d
 
 LETTER, STRAY = "Documents/Letter to Joan.txt", "Toolbars/Temp/Letter to Joan.txt"
@@ -74,14 +74,16 @@ def wait_for_desktop(name, limit=20):
         time.sleep(0.4)
 
 
-def repair(good, good_id, save_id, sort=fixed_sort):
+def repair(good, good_id, save_id, sort=fixed_sort, notes=None):
+    """`notes` are the front desk's own sticky notes: on screen now, but not in the good save."""
+    notes = notes or {}; good = {**good, **{p: hashlib.sha256(b).hexdigest() for p, b in notes.items()}}
     where = s.run(s.DAD, d.LIST)
     at = LETTER if LETTER in where else STRAY
     letter = read(s.DAD, at)[at]                       # rescued before anything else happens
     awake = bool(s.run(s.DAD, d.ANSWERS))
     s.save(s.DAD, save_id); s.fork_to_practice(save_id); yield "copied", {"desktop_was_answering": awake}
 
-    now = s.run(s.PRACTICE, d.LIST); changes = compare(good, now)
+    now = s.run(s.PRACTICE, d.LIST); changes = [c for c in compare(good, now) if c["path"] not in notes]      # a note that fell off isn't Dad's doing
     small = [c["path"] for c in changes if c["what"] != "gone" and not c["path"].endswith(".bin")]
     data = read(s.PRACTICE, *small)
     if at not in data or data[at] != letter: data[at] = letter
@@ -118,7 +120,7 @@ def repair(good, good_id, save_id, sort=fixed_sort):
     # Practise: throw out what should go, put back what was lost, and check, on the copy only.
     lost = [p for p in good if p not in now or (now[p] != good[p] and p not in carry)]
     back = {o: data[c["path"]] for c in changes if c["what"] == "moved" for o in [c["from"]] if o != LETTER}
-    originals = {p: b for p, b in GOOD_FILES.items() if p in lost and p not in back}
+    originals = {p: b for p, b in {**GOOD_FILES, **notes}.items() if p in lost and p not in back}
     write(s.PRACTICE, {**originals, **back, **carry}, [p for p in now if p not in good and p not in carry])
     check(s.PRACTICE); yield "practised", {}
 
@@ -126,7 +128,7 @@ def repair(good, good_id, save_id, sort=fixed_sort):
     if "______" not in st["letter"]: raise NotFixed("the plain restore should not have the line")
     yield "restored", {"line_missing": True}
 
-    write(s.DAD, carry); check(s.DAD); st = wait_for_desktop(s.DAD)
+    write(s.DAD, {**notes, **carry}); check(s.DAD); st = wait_for_desktop(s.DAD)
     if st["letter"].encode() != letter: raise NotFixed("the letter on screen is not right")
     yield "fixed", {"kept": sum(c["verdict"] == "dad" for c in changes), "removed": sum(c["verdict"] in ("junk", "danger") for c in changes),
                     "asked": sum(c["verdict"] == "not sure" for c in changes), "versions": versions}

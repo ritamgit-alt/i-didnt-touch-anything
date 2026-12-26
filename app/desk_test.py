@@ -50,9 +50,9 @@ with contextlib.redirect_stderr(err):
     v = {"key": "k", "line": "tea", "phase": "waiting", "seen": time.time(), "looked": True, "day": "", "voicemail": 2, "events": [], "stop": threading.Event()}
     seen = []
     def round_(x): raise m.s.SpriteError("no start")
-    D.round, D.now = round_, None; D.queue["k"] = v; real_tidy = D.tidy
+    D.round, D.now = round_, None; D.queue["k"] = v; D.ready_again = None
     def tidy(): seen.append(D.look("k")); raise SystemExit
-    D.tidy = tidy; D.until_done = lambda job: job() if job is tidy else None
+    D.ready_again = tidy; D.until_done = lambda job: job() if job is tidy else None
     m.traceback.print_exc = lambda: seen.append(D.look("k"))
     t = threading.Thread(target=lambda: contextlib.suppress(SystemExit).__enter__() or D.work(), daemon=True); t.start(); t.join(3)
     w = {**v, "phase": "done"}; D2 = m.Desk(); D2.now = w; got = D2.look("k")
@@ -72,5 +72,16 @@ def call(path, body=b"", cookie="dad=me"):
 t = threading.Thread(target=call, args=("/dad/do/drag",)); t.start(); real_sleep(0.3)
 with D.pressing: ok("the repair waits for a last-second press", len(done) == 1)
 t.join(); ok("late presses are refused", call("/dad/do/won")[0] == 409); ok("strangers are refused", call("/dad/do/won", cookie="dad=other")[0] == 409)
+os.makedirs(tmp + "/replay/dad"); open(tmp + "/replay/index.html", "w").write("hello"); open(tmp + "/replay/dad/index.html", "w").write("dad"); open(tmp + "/secret", "w").write("no")
+def page(path):
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{srv.server_port}{path}", timeout=5) as a: return a.read().decode()
+    except urllib.error.HTTPError as e: return e.code
+ok("the replay is served, and nothing outside it", [page(x) for x in ("/replay/", "/replay/dad/", "/replay/../secret", "/replay/%2e%2e/secret", "/replay/%2Fetc/hosts", "/replay/none")] == ["hello", "dad", 404, 404, 404, 404])
+D.today = m.PER_DAY
+said = {}
+try: urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{srv.server_port}/start", b'{"line":"x"}'), timeout=5)
+except urllib.error.HTTPError as e: said = json.load(e)
+ok("a full day offers the replay", said.get("replay") == "replay/" and "enough visitors" in said["error"])
 ok("only leaving clears the cookie", call("/enough")[1] is None and "Max-Age=0" in call("/enough", b"leave")[1])
 print("all passed" if not bad else f"{bad} FAILED"); sys.exit(bool(bad))

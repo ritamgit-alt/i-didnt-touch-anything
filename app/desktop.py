@@ -69,7 +69,7 @@ def drag():
     if os.path.exists(at(LETTER)): os.makedirs(at("Toolbars/Temp"), exist_ok=True); os.rename(at(LETTER), at(STRAY))
 def again():
     text = open(at(letter_path()), "rb").read()
-    for i in range(12): put("Documents/Letter to Joan" + [" (1)", " final", " FINAL", " final final", " use this one", " no this one", " copy", " copy of copy", " good", " (2)", " new", " Joan"][i] + ".txt", text)
+    for i in range(12): put("Documents/Letter to Joan" + [" (1)", " final", " really final", " final final", " use this one", " no this one", " copy", " copy of copy", " good", " (2)", " new", " Joan"][i] + ".txt", text)
 def fill():
     os.makedirs(at("Desktop"), exist_ok=True)
     with open(at("Desktop/FREE MEMORY.bin"), "wb") as f:
@@ -103,6 +103,7 @@ def state():
         "programs": [json.loads(read(f"Programs/{f}")) for f in names("Programs")],
         **{k: [{"name": f, "size": size(f"{k}/{f}")} for f in names(k)] for k in ("Pictures", "Bin", "Desktop", "Documents")},
         "contacts": [read(f"Contacts/{f}") for f in names("Contacts")],
+        "notes": {f[:-4]: read(f"Notes/{f}") for f in names("Notes")},          # left by the front desk
     }
 
 

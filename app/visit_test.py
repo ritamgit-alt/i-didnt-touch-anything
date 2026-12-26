@@ -30,7 +30,7 @@ def visit(i):
     s = call("/dad/state", cookie=ck)[1]; have = {p["name"] for p in s["programs"]}; late = call("/dad/do/won", {}, ck)[0]
     call("/enough", {}, ck)
     checks = {"line back": f"Christmas was {line.rstrip('.')}." in s["letter"], "kept": there <= have, "gone": not gone & have, "8 photos": len(s["Pictures"]) == 8 and all(p["name"].endswith(".png") for p in s["Pictures"]),
-              "all steps": steps == ["copied", "found", "sorted", "practised", "restored", "fixed"], "no peeking": early in (None, 404), "no late presses": late == 409, "phone book": len(s["contacts"]) == 2}
+              "all steps": steps == ["copied", "found", "sorted", "practised", "restored", "fixed", "noted", "report"], "no peeking": early in (None, 404), "no late presses": late == 409, "phone book": len(s["contacts"]) == 2}
     return f"visitor {i + 1}: {'PASS' if all(checks.values()) else 'FAIL ' + str([k for k, v in checks.items() if not v])}  ahead {ahead}, {time.time() - t0:.0f}s in all, sorted by {model}"
 with cf.ThreadPoolExecutor(4) as ex:
     for f in [ex.submit(visit, i) for i in range(4)]:

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>I didn't touch anything</title>
 <meta name="description" content="I gave my dad a computer he can't break. Please break it.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%A7%3C/text%3E%3C/svg%3E">
 <style>
 :root{--sky:#dfe9ee;--card:#fbfdfd;--ink:#152a3b;--soft:#4a6172;--holly:#a81c2b;--pine:#1d5b43;--rule:#b4c6cf}
 *{box-sizing:border-box}
@@ -27,6 +28,11 @@ button.quiet:hover{background:#fff}
 .row{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;margin-top:20px}
 .small{font-size:16px;color:var(--soft);max-width:56ch}
 #no{color:var(--holly);font-weight:600}
+#no a{color:inherit}
+#ideas{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;font-size:17px;color:var(--soft)}
+#ideas button{background:none;color:var(--ink);border:0;border-bottom:2px solid var(--rule);border-radius:0;font-weight:400;padding:8px 2px;min-height:44px;text-align:left}
+#ideas button:hover{border-color:var(--holly)}
+#pretend{margin-top:34px;padding:12px 16px;background:var(--card);border-left:4px solid var(--pine);max-width:62ch}
 #round{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;height:100vh;height:100dvh}
 #top{display:flex;gap:18px;align-items:center;justify-content:space-between;padding:10px 20px;min-height:68px;background:var(--card)}
 #say{font-size:clamp(19px,2.2vw,26px);line-height:1.2;font-weight:600}
@@ -49,6 +55,11 @@ button.quiet:hover{background:#fff}
 .msg{border-left:4px solid var(--pine);padding:2px 0 2px 14px}
 .msg.fam{border-color:var(--holly)}
 .msg b{display:block}
+.book{background:#fff59a;color:#1c2a6b;padding:12px 16px 14px}
+.book b{display:block}.book ul{margin:4px 0 0;padding:0 0 0 20px}
+details{border-top:1px solid var(--rule);padding-top:12px}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:16px;margin:8px 0 0}
 @keyframes gap{50%{border-color:transparent}}
 @media (max-width:900px){#room.fixing{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,34fr) minmax(0,66fr)}#notes{border-left:0;border-top:2px solid var(--ink);padding:16px 18px 32px}#top{padding:8px 14px}}
 @media (prefers-reduced-motion:reduce){.gap{animation:none}}
@@ -61,8 +72,9 @@ button.quiet:hover{background:#fff}
   <form id="form">
     <label for="line">He's writing to his sister. Finish his sentence first.<br>“The best thing about this Christmas was</label>
     <input id="line" maxlength="120" autocomplete="off" required placeholder="my new Shopping Buddy">
+    <div id="ideas"><span>Or borrow one:</span></div>
     <div class="row"><button id="go">Be Dad</button><p id="no" role="alert"></p></div>
-    <p class="small" style="margin-top:22px">You get 30 seconds on his computer. It's a real one, so the damage is real too. Sound on, if you can. Don't write anything private: an AI reads his letter, and a backup of it is kept until the contest is over.</p>
+    <p class="small" id="real" style="margin-top:22px">You get 30 seconds on his computer. It's a real one, so the damage is real too. Sound on, if you can. Don't write anything private: an AI reads his letter, and a backup of it is kept until the contest is over.</p>
   </form>
   <div id="wait" hidden role="status"><p class="said" id="ahead"></p></div>
 </main>
@@ -100,7 +112,7 @@ async function show(e) {
   if (e.step === 'sorted') {
     last = e.changes; const ul = el('ul', null, 'list')
     for (const c of groups(e.changes)) { const li = el('li', null, c.verdict === 'not sure' ? 'ask' : c.verdict); li.append(el('span', WORD[c.verdict], 'v'), el('b', c.kind ? many(c.n, c.kind) : label(c.path))); if (c.why) li.append(el('small', c.why)); ul.append(li) }
-    tell(ul); if (e.asked && !e.model) tell(el('p', 'The AI is having a lie down, so a fixed list sorted these.', 'small')); await nap(1800)
+    tell(ul); if (e.asked && !e.model) tell(el('p', window.REPLAY ? 'There’s no AI in the replay, so a fixed list sorted these. Borrow one of his sentences to see what the AI said.' : 'The AI is having a lie down, so a fixed list sorted these.', 'small')); await nap(1800)
   }
   if (e.step === 'practised') { tell(el('p', 'I tried the repair on the copy first. It works.')); await nap(700) }
   if (e.step === 'restored') {
@@ -115,8 +127,14 @@ async function show(e) {
     $('say').textContent = 'Nothing you did, Dad.'; play('fixed.mp3')
     const danger = last.some(c => c.verdict === 'danger'), a = el('p', null, 'msg'), b = el('p', null, 'msg fam')
     a.append(el('b', 'To Dad'), 'All fixed, Dad. Nothing you did. Your letter to Joan is just where you left it.')
-    b.append(el('b', 'To the family'), `He’s fine. ${count === 1 ? 'One thing' : count + ' things'} changed. I removed ${e.removed}, kept ${e.kept}` + (e.asked ? ` and left ${e.asked} for you to ask about.` : '.') + (danger ? ' Someone was after his money or his screen, so please ring him about that.' : '') + ' I told him it was nothing he did.')
+    b.append(el('b', 'To the family'), `He’s fine. ${count === 1 ? 'One thing' : count + ' things'} changed. I removed ${e.removed}` + (e.asked ? `, kept ${e.kept} and left ${e.asked} for you to ask about.` : ` and kept ${e.kept}.`) + (danger ? ' Someone was after his money or his screen, so please ring him about that.' : '') + ' I told him it was nothing he did.')
     tell(a, b)
+  }
+  if (e.step === 'noted' && e.lines.length) {
+    look(); const d = el('div', null, 'book'), ul = el('ul'); ul.append(...e.lines.map(l => el('li', l))); d.append(el('b', 'From my notebook on Dad'), ul); await nap(900); tell(d)
+  }
+  if (e.step === 'report') {
+    const d = el('details'); d.append(el('summary', e.filed ? 'Filed in the family’s Box folder. Read the report' : 'Read the report for the family'), el('pre', e.text)); tell(d)
   }
   if (e.step === 'broken') {
     $('say').textContent = 'I couldn’t fix all of it.'
@@ -152,7 +170,12 @@ async function again() { try { await fetch('enough', { method: 'POST', body: 'le
 $('form').onsubmit = async e => {
   e.preventDefault(); $('no').textContent = ''; $('go').disabled = true; phase = ''; line = $('line').value
   sound.src = 'audio/fixed.mp3'; sound.muted = true; sound.play().then(() => { sound.pause(); sound.muted = false }).catch(() => { sound.muted = false })
-  try { const r = await fetch('start', { method: 'POST', body: JSON.stringify({ line }) }), j = await r.json(); if (!r.ok) throw Error(j.error); tick() } catch (x) { $('no').textContent = x.message; $('go').disabled = false }
+  try { const r = await fetch('start', { method: 'POST', body: JSON.stringify({ line }) }), j = await r.json(); if (!r.ok) throw Object.assign(Error(j.error), j); tick() } catch (x) { $('no').textContent = x.message; if (x.replay) { const a = el('a', 'Play the replay instead'); a.href = x.replay; $('no').append(' ', a, '.') } $('go').disabled = false }
+}
+for (const l of window.REPLAY ? REPLAY.lines : ['my new Shopping Buddy', 'the grandkids singing', 'the quiet when they all went home']) { const b = el('button', l); b.type = 'button'; b.onclick = () => { $('line').value = l; $('go').focus() }; $('ideas').append(b) }
+if (window.REPLAY) {
+  $('real').textContent = 'You get 30 seconds on his computer. Sound on, if you can. Nothing you write leaves this page.'
+  const p = el('p', 'This is the replay. The computer is a pretend one inside your browser, so there’s no queue. The live version does this to a real machine. If you borrow a sentence, the AI’s answers are real ones, recorded earlier.'); p.id = 'pretend'; $('door').append(p)
 }
 $('enough').onclick = () => fetch('enough', { method: 'POST' })
 $('dad').onload = () => { if (phase === 'repairing') dad('lock') }

@@ -2,6 +2,7 @@
 import json, threading, time, urllib.request
 import dad_side as d, desk, sorter, sprites as s, repair as r
 desk.PLAY, desk.ADMIRE, desk.GONE = 1, 0, 9999
+desk.HERE = __import__("tempfile").mkdtemp()             # these rounds are nobody's visits: keep them out of the notebook and the daily count
 def state(): return json.load(urllib.request.urlopen(f"http://{desk.DAD_HOST}/state", timeout=10))
 def go(D, line, press):
     v = {"key": "k", "line": line, "phase": "waiting", "seen": time.time(), "looked": True, "day": "", "voicemail": 1, "events": [], "stop": threading.Event()}
@@ -25,7 +26,13 @@ def down(*a, **k): raise OSError("AI is down")
 sorter.chat = down
 v, st = go(D, "my new toolbar", ["shopping", "faster", "niceman"])
 so = next((e for e in v["events"] if e["step"] == "sorted"), {})
-print("AI down:", "PASS" if v["events"][-1]["step"] == "fixed" and so.get("model") is None and "was my new toolbar." in st["letter"] else "FAIL", [e["step"] for e in v["events"]], "model", so.get("model"), flush=True)
+print("AI down:", "PASS" if "fixed" in [e["step"] for e in v["events"]] and so.get("model") is None and "was my new toolbar." in st["letter"] else "FAIL", [e["step"] for e in v["events"]], "model", so.get("model"), flush=True)
+D.tidy(); D.put_notes()
+real_file, real_put = desk.box.file, D.put_notes
+def boom(*a, **k): raise RuntimeError("notes broke")
+desk.box.file = D.put_notes = boom
+v, st = go(D, "one more", ["shopping", "won"]); D.put_notes, desk.box.file = real_put, real_file
+print("notebook and Box break, repair does not:", "PASS" if [e["step"] for e in v["events"]][-1] == "fixed" and "was one more." in st["letter"] else "FAIL", flush=True)
 D.tidy(); sorter.chat = real_chat
 def bad(*a, **k): raise RuntimeError("repair broke")
 sorter.sort = bad

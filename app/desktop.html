@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dad's computer</title>
+<link rel="icon" href="data:,">
 <style>
 :root{--grey:#c3c3c3;--navy:#0a0a7a;--red:#c8102e;--sun:#ffe600;--hot:#ff00a8;--ink:#000;--text:13px}
 *{box-sizing:border-box}
@@ -34,6 +35,8 @@ main{display:grid;grid-template-columns:104px minmax(0,1.55fr) minmax(0,1fr);gap
 .ads button{font:700 calc(var(--text)*1.12)/1.15 Impact,"Arial Narrow",Tahoma,sans-serif;font-weight:400;letter-spacing:.02em;padding:10px;min-height:66px;border-width:4px}
 .a1{background:#ffe600;color:#c8102e}.a2{background:#1746d1;color:#fff}.a3{background:#111;color:#7dffb0}.a4{background:#c8102e;color:#ffe600}.a5{background:#0b7a3b;color:#fff}.a6{background:#fff;color:#0a0a7a}.a7{background:#ff00a8;color:#fff}.a8{background:#8a3ffc;color:#fff}
 body.locked [data-do]{pointer-events:none}
+.sticky{display:block;width:fit-content;max-width:100%;margin:8px auto -6px;padding:7px 9px 9px;background:#fff59a;color:#1c2a6b;font:700 14px/1.2 "Comic Sans MS","Chalkboard SE","Comic Neue",cursive;letter-spacing:0;text-align:left;transform:rotate(-2deg);box-shadow:2px 3px 3px #0007}
+.sticky.new{animation:drop .35s steps(5)}
 .blink{animation:blink 1.2s steps(1) infinite}
 .counter{font:700 18px/1 "Courier New",monospace;background:#000;color:#39ff14;padding:3px 6px;letter-spacing:3px}
 .paper{margin:4px;border:2px inset #fff;background:#fff;padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere;font-family:"Comic Sans MS","Chalkboard SE","Comic Neue",cursive;font-size:calc(var(--text)*1.15);min-height:120px}
@@ -58,6 +61,7 @@ footer .grow span{border:2px inset #fff;padding:4px 7px;white-space:nowrap}
 @keyframes drop{from{transform:translateY(-14px)}}
 @keyframes waddle{from{left:-60px}to{left:100%}}
 @keyframes hop{50%{margin-bottom:9px}}
+@media (max-width:980px){.ads{grid-template-columns:1fr 1fr}}
 @media (max-width:820px){main{grid-template-columns:minmax(0,1fr);padding:8px;gap:10px}.col{display:contents}#text{order:-1}.icons{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));order:3}#pops{right:12px}#pops>:not(:last-child){display:none}.ads{grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
@@ -108,7 +112,7 @@ footer .grow span{border:2px inset #fff;padding:4px 7px;white-space:nowrap}
 <script>
 const $ = id => document.getElementById(id)
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e }
-const shut = new Set(); let seen = null, busy = false, locked = false
+const shut = new Set(); const waiting = new Set(); let stuck = null, seen = null, queue = Promise.resolve(), locked = false
 const file = p => p.split('/').map(encodeURIComponent).join('/')
 
 function pop(key, title, lines, bad) {
@@ -153,16 +157,23 @@ function draw(s) {
   $('tray').replaceChildren(...s.programs.filter(p => p.starts_with_computer || p.kind === 'startup').map(p => el('span', p.name)))
 
   const done = { shopping: has('Shopping Buddy'), weather: has('Weather Bar'), penguins: has('Dancing Penguins'), won: homeWon, niceman: has('Remote Helper'), scan: has('Virus Zapper 3000'), bank: s.contacts.length > 2, tidy: !s.Pictures.length, faster: ![...s.Pictures, ...s.Bin].some(p => p.name.endsWith('.png')), drag: !s.letter_at?.startsWith('Documents'), again: copies > 0, fill: s.Desktop.some(d => d.name.endsWith('.bin')), picture: set.wallpaper === 'dog', bigger: set['text size'] === '28', recipes: has('Recipe Box') }
-  document.querySelectorAll('[data-do]').forEach(b => b.disabled = !!done[b.dataset.do])
+  document.querySelectorAll('[data-do]').forEach(b => {
+    const n = (s.notes || {})[b.dataset.do]; b.disabled = !!done[b.dataset.do] || waiting.has(b.dataset.do); b.querySelector('.sticky')?.remove()
+    if (n) b.append(el('span', n, 'sticky' + (stuck && stuck[b.dataset.do] !== n ? ' new' : '')))
+  })
+  stuck = s.notes || {}
 }
 
 async function look() {
   try { const r = await fetch('state', { cache: 'no-store' }); if (!r.ok) throw 0; draw(await r.json()); $('dead').hidden = true } catch { $('dead').hidden = false }
 }
-document.addEventListener('click', async e => {
-  const b = e.target.closest('[data-do]'); if (!b || busy || locked) return
-  busy = true; try { await fetch('do/' + b.dataset.do, { method: 'POST' }); parent !== window && parent.postMessage({ did: b.dataset.do }, location.origin) } catch {} busy = false
-  setTimeout(look, b.dataset.do === 'unplug' ? 1500 : 0)
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-do]'), what = b?.dataset.do; if (!b || waiting.has(what) || locked) return
+  waiting.add(what); b.disabled = true                      // quick clicks wait their turn instead of being lost
+  queue = queue.then(async () => {
+    if (!locked) try { await fetch('do/' + what, { method: 'POST' }) } catch {}
+    waiting.delete(what); if (what === 'unplug') setTimeout(look, 1500); else await look()
+  })
 })
 addEventListener('message', e => {
   if (e.origin !== location.origin) return
