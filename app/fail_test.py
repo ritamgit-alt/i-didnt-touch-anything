@@ -5,7 +5,7 @@ desk.PLAY, desk.ADMIRE, desk.GONE = 1, 0, 9999
 desk.HERE = __import__("tempfile").mkdtemp()             # these rounds are nobody's visits: keep them out of the notebook and the daily count
 def state(): return json.load(urllib.request.urlopen(f"http://{desk.DAD_HOST}/state", timeout=10))
 def go(D, line, press):
-    v = {"key": "k", "line": line, "phase": "waiting", "seen": time.time(), "looked": True, "day": "", "voicemail": 1, "events": [], "stop": threading.Event()}
+    v = {"key": "k", "line": line, "phase": "waiting", "seen": time.time(), "looked": True, "day": "", "voicemail": 1, "pressed": list(press), "arrived": False, "open": [], "other": None, "events": [], "stop": threading.Event()}
     real = desk.PLAY
     def presser():
         while v["phase"] != "playing": time.sleep(.05)

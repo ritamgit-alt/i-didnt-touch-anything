@@ -1,5 +1,5 @@
 """The notebook, the family's report and the Box calls. Runs anywhere, with a pretend Box."""
-import json, sys, threading, time
+import json, os, sys, tempfile, threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import box
 from notebook import Notebook
@@ -24,29 +24,50 @@ ch = [{"path": "Programs/Shopping Buddy.json", "verdict": "dad", "why": f"He lov
       *({"path": f"Pictures/{i}.png.exe", "verdict": "dad", "why": "Put back.", "by": "rule"} for i in range(8)), {"path": "Settings/text size.txt", "verdict": "not sure", "why": SECRET, "by": "fixed list"}]
 name, text = box.report(1798285052, 12.8, ch, ["Shopping Buddy: 3rd time."]); ok("report never repeats the AI or the letter", "SECRET" not in text and "8 photos" in text and "11 things" in text and "13 seconds" in text, text)
 
-files, log, mode = {}, [], {"down": False}
+Q = Notebook([[[S, "junk"], [P, "junk"]]] * 3); Q.quiet = {"shopping"}; a = Q.learn([[S, "junk"]])
+ok("a note the family took down stays down", Q.up() == ["penguins"] and "The family took my note down" in " ".join(a), a)
+
+box.MEMORY = os.path.join(tempfile.mkdtemp(), "notes.json"); names, files, log, mode = {}, {}, [], {"down": False}      # names: id -> (parent, name)
 class Box(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def out(self, code, x): b = json.dumps(x).encode(); self.send_response(code); self.send_header("content-length", str(len(b))); self.end_headers(); self.wfile.write(b)
+    def add(self, parent, name):
+        taken = next((i for i, n in names.items() if n == (parent, name)), None)
+        if taken: self.out(409, {"context_info": {"conflicts": [{"id": taken}] if parent == "0" else {"id": taken}}}); return None
+        i = str(len(log) + 100); names[i] = (parent, name); return i
+    def do_GET(self):
+        log.append("GET " + self.path)
+        if mode["down"]: return self.out(503, {})
+        i = self.path.split("/")[3]; assert self.path.startswith("/2.0/folders/")
+        self.out(200, {"entries": [{"name": n} for p, n in names.values() if p == i]}) if i in names else self.out(404, {})
     def do_POST(self):
-        body = self.rfile.read(int(self.headers["content-length"])); log.append(self.path)
+        body = self.rfile.read(int(self.headers["content-length"])); log.append("POST " + self.path)
         if mode["down"]: return self.out(503, {})
         if self.path == "/2.0/folders":
-            if "folder" in files: return self.out(409, {"context_info": {"conflicts": [{"id": "7"}]}})
-            files["folder"] = 1; return self.out(201, {"id": "7"})
+            q = json.loads(body); i = self.add(q["parent"]["id"], q["name"]); return i and self.out(201, {"id": i})
         edge = self.headers["content-type"].split("boundary=")[1].encode(); parts = body.split(b"--" + edge)[1:-1]
         about = json.loads(parts[0].split(b"\r\n\r\n", 1)[1]); data = parts[1].split(b"\r\n\r\n", 1)[1][:-2].decode()
         if b'name="attributes"' not in parts[0]: return self.out(400, {"code": "metadata_after_file_contents"})
         if self.path == "/upload/files/content":
-            if about["parent"]["id"] != "7": return self.out(404, {})
-            if about["name"] in files: return self.out(409, {"context_info": {"conflicts": {"id": "f-" + str(list(files).index(about["name"]))}}})
-        else: assert about["name"] == list(files)[int(self.path.split("/")[3][2:])]
+            if about["parent"]["id"] not in names: return self.out(404, {})
+            i = self.add(about["parent"]["id"], about["name"])
+            if not i: return
+        else: i = self.path.split("/")[3]; assert names[i][1] == about["name"]
         files[about["name"]] = data; self.out(201, {"entries": [{}]})
 srv = ThreadingHTTPServer(("127.0.0.1", 0), Box); threading.Thread(target=srv.serve_forever, daemon=True).start(); url = f"http://127.0.0.1:{srv.server_port}"
-real = box.gateway; box.gateway = lambda: None; ok("no Box connected: not filed, no fuss", box.file(name, text, "n") is False and not log)
-box.gateway = lambda: url; ok("files the report and the notebook", box.file(name, text, "one") and files[name] == text and files[box.NOTEBOOK] == "one")
-ok("the notebook gets new versions", box.file("second.txt", "é 🎄", "two") and files[box.NOTEBOOK] == "two" and files["second.txt"] == "é 🎄")
-box.folder = None; ok("finds the folder again after a restart", box.file("third.txt", "x", "three") and box.folder == "7")
-box.folder = "gone"; ok("and after someone moves it", box.file("fourth.txt", "x", "four") and box.folder == "7")
-mode["down"] = True; ok("Box down: says it was not filed", box.file("fifth.txt", "x", "five") is False and "fifth.txt" not in files)
+def bin_(name): i = next(i for i, n in names.items() if n[1] == name); return i, names.pop(i)
+book = Notebook([[[S, "junk"], [P, "junk"]]] * 2); SB, PG = "Shopping Buddy.txt", "The penguins.txt"
+box.gateway = lambda: None; ok("no Box connected: not filed, no fuss", box.file(name, text, book) is False and box.taken_down() == set() and not log)
+box.gateway = lambda: url; ok("files the report, the notebook and a page for each note", box.file(name, text, book) and files[name] == text and files[box.NOTEBOOK] == book.text() and "he isn't your buddy" in files[SB] and PG in files, list(files))
+n = len(log); box.file("second.txt", "é 🎄", book); ok("only what changed is sent again", files["second.txt"] == "é 🎄" and len(log) - n == 3, log[n:])
+ok("all notes there: none taken down", box.taken_down() == set())
+i, was = bin_(SB); book.quiet = box.taken_down(); ok("the family bins a note and it comes off his screen", book.quiet == {"shopping"} and list(book.files()) == ["Notes/penguins.txt"])
+book.learn([[S, "junk"], [P, "junk"]]); box.file("third.txt", "x", book); ok("and I don't put it back", (SB not in [n for _, n in names.values()]) and "I did leave a note" in files[PG])
+mode["down"] = True; ok("Box down: the last answer stands", box.taken_down() == {"shopping"} and box.file("fifth.txt", "x", book) is False and "fifth.txt" not in files); mode["down"] = False
+names[i] = was; book.quiet = box.taken_down(); ok("fetched back from the bin, the note may return", book.quiet == set() and "Notes/shopping.txt" in book.files())
+book.learn([[S, "dad"]]); box.file("fourth.txt", "x", book); ok("a page says when the note is down", "no note about this" in files[SB], files[SB])
+box.folders.clear(); ok("finds the folders again after a restart", box.file("sixth.txt", "x", book) and len([1 for p, n in names.values() if n == box.FOLDER]) == 1)
+bin_(box.FOLDER); ok("and makes a new one if the family moved it", box.file("seventh.txt", "x", book) and "seventh.txt" in files)
+for i in [i for i, n in names.items() if n[1] == box.NOTES or n[1].startswith(("Shopping", "The peng"))]: names.pop(i)
+box.folders.clear(); ok("moving the folder doesn't silence every note", box.taken_down() == set() and box.file("eighth.txt", "x", book) and PG in [n for _, n in names.values()])
 print("all passed" if not bad else f"{bad} FAILED"); sys.exit(bool(bad))

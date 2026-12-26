@@ -25,12 +25,13 @@ def cap(s): return s[0].upper() + s[1:]
 
 class Notebook:
     def __init__(self, rounds=()):
+        self.quiet = set()             # buttons whose note the family has taken down
         self.rounds, self.page = 0, {b: {"times": 0, "since": 0, "ignored": 0, "left": 0} for b in NAME}
         for items in rounds: self.learn(items)
 
     def up(self):
         """The buttons that have a note on them, most pressed first."""
-        want = [b for b in NAME if self.page[b]["since"] >= AFTER]
+        want = [b for b in NAME if self.page[b]["since"] >= AFTER and b not in self.quiet]
         return sorted(want, key=lambda b: -self.page[b]["times"])[:MOST]
 
     def note(self, b):
@@ -59,7 +60,7 @@ class Notebook:
                 if b in before: new.append((2, -p["times"], f"{name}: {nth(p['times'])} time. There was a note on the button." + (" I've written a firmer one." if p["ignored"] < 4 else " I'm running out of notes.")))
                 elif b in after: new.append((3, -p["times"], f"{name}: {nth(p['times'])} time. I've put a note on the button."))
                 elif p["times"] == 1: new.append((5, 0, f"{name}: first time. I've written it down."))
-                else: new.append((4, -p["times"], f"{name}: {nth(p['times'])} time."))
+                else: new.append((4, -p["times"], f"{name}: {nth(p['times'])} time." + (" The family took my note down, so I've said nothing." if b in self.quiet else "")))
         quiet = [b for b in before if b not in got]
         for b in quiet: self.page[b]["left"] += 1
         if quiet: new.append((6, 0, f"{cap(NAME[quiet[0]])}: there was a note on the button, and he left it alone."))

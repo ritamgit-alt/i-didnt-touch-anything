@@ -1,13 +1,19 @@
-"""Files each repair report in the family's Box folder, through the Sprite's connector, so `desk` never holds a Box key.
+"""The family's Box folder, through the Sprite's connector, so `desk` never holds a Box key.
+
+The family is in charge from there. Every sticky note I may put on Dad's screen has a file in "Notes on his screen".
+Delete the file and the note comes off, because I look in the folder before every visit. Fetch it back from the bin and
+the note may return. Each repair is reported there too, and my notebook is kept up to date.
 
 Nothing a visitor wrote goes in a report, and nor does anything the AI said, because it may quote the letter.
 If Box is not connected or does not answer, the repair is finished all the same and the page doesn't claim it was filed.
 """
-import json, re, secrets, subprocess, time, urllib.error, urllib.request
+import json, os, re, secrets, subprocess, time, urllib.error, urllib.request
+from notebook import NAME, cap
 
-FOLDER, NOTEBOOK = "Dad's computer", "My notebook on Dad.txt"
+FOLDER, NOTES, NOTEBOOK = "Dad's computer", "Notes on his screen", "My notebook on Dad.txt"
+MEMORY = os.path.join(os.path.dirname(os.path.abspath(__file__)), "box_notes.json")       # {button: what its file says}, so I know which files should be there
 SAFE = {"dad": "His letter says he likes it.", "junk": "He never asked for it.", "danger": "It isn't safe.", "not sure": "He may have wanted it like that. Ask him."}
-base = folder = None
+base, folders, quiet = None, {}, set()
 
 
 def report(at, seconds, changes, lines):
@@ -50,38 +56,67 @@ def clash(e):
     return (got[0] if isinstance(got, list) else got)["id"]
 
 
-def family_folder():
-    global folder
-    if not folder:
-        try: folder = call("/2.0/folders", json.dumps({"name": FOLDER, "parent": {"id": "0"}}).encode())["id"]
+def folder(name, parent="0"):
+    if name not in folders:
+        try: folders[name] = call("/2.0/folders", json.dumps({"name": name, "parent": {"id": parent}}).encode())["id"]
         except urllib.error.HTTPError as e:
             if e.code != 409: raise
-            folder = clash(e)
-    return folder
+            folders[name] = clash(e)
+        else:
+            if name == NOTES and os.path.exists(MEMORY): os.remove(MEMORY)       # an empty new folder doesn't mean they binned every note
+    return folders[name]
 
 
-def upload(name, text):
+def family_folder(): return folder(FOLDER)
+def notes_folder(): return folder(NOTES, family_folder())
+
+
+def upload(name, text, where):
     """A new file, or a new version of it if there is one with this name."""
     def form(about):
         edge = secrets.token_hex(16); part = f'--{edge}\r\ncontent-disposition: form-data; name='
         return (f'{part}"attributes"\r\n\r\n{json.dumps(about)}\r\n{part}"file"; filename="report.txt"\r\ncontent-type: text/plain; charset=utf-8\r\n\r\n{text}\r\n--{edge}--\r\n').encode(), f"multipart/form-data; boundary={edge}"
-    try: call("/upload/files/content", *form({"name": name, "parent": {"id": family_folder()}}))
+    try: call("/upload/files/content", *form({"name": name, "parent": {"id": where()}}))
     except urllib.error.HTTPError as e:
+        if e.code == 404: folders.clear(); return call("/upload/files/content", *form({"name": name, "parent": {"id": where()}}))      # somebody moved the folder: make it again
         if e.code != 409: raise
         call(f"/upload/files/{clash(e)}/content", *form({"name": name}))
 
 
-def file(name, text, notebook):
-    """True once the report really is in the folder."""
-    global folder
+def told():
+    try: return json.load(open(MEMORY))
+    except (FileNotFoundError, ValueError): return {}
+
+
+def taken_down():
+    """The buttons whose note the family has thrown away. If Box can't be asked, the last answer still stands."""
+    global quiet
+    try:
+        if told() and gateway():
+            there = {e["name"] for e in call(f"/2.0/folders/{notes_folder()}/items?fields=name&limit=1000")["entries"]}
+            quiet = {b for b in told() if f"{cap(NAME[b])}.txt" not in there}
+    except Exception as e: folders.clear(); print("  box, notes:", type(e).__name__, getattr(e, "code", ""), flush=True)
+    return set(quiet)
+
+
+def page(book, b):
+    """What the family reads about one note."""
+    now = f'On his screen now:\n\n"{book.note(b)}"' if b in book.up() else "There's no note about this on his screen just now."
+    return f"{cap(NAME[b])}\n\n{now}\n\nDon't want me to put one up? Delete this file. I look here before every visit.\n"
+
+
+def file(name, text, book):
+    """True once the report really is in the folder. `book` is the notebook."""
     try:
         if not gateway(): return False
-        try: upload(name, text)
-        except urllib.error.HTTPError as e:
-            if e.code != 404: raise
-            folder = None; upload(name, text)                            # somebody moved the folder: make it again
+        upload(name, text, family_folder)
     except Exception as e:
         print("  box:", type(e).__name__, getattr(e, "code", ""), flush=True); return False
-    try: upload(NOTEBOOK, notebook)
+    try:
+        upload(NOTEBOOK, book.text(), family_folder); said = told()
+        for b in [b for b in NAME if b in book.up() or b in said and b not in book.quiet]:
+            if said.get(b) == page(book, b): continue
+            upload(f"{cap(NAME[b])}.txt", page(book, b), notes_folder); said[b] = page(book, b)
+            with open(MEMORY, "w") as f: json.dump(said, f)
     except Exception as e: print("  box, notebook:", type(e).__name__, getattr(e, "code", ""), flush=True)
     return True

@@ -69,7 +69,7 @@ def drag():
     if os.path.exists(at(LETTER)): os.makedirs(at("Toolbars/Temp"), exist_ok=True); os.rename(at(LETTER), at(STRAY))
 def again():
     text = open(at(letter_path()), "rb").read()
-    for i in range(12): put("Documents/Letter to Joan" + [" (1)", " final", " really final", " final final", " use this one", " no this one", " copy", " copy of copy", " good", " (2)", " new", " Joan"][i] + ".txt", text)
+    for n in (" (1)", " final", " really final", " use this one"): put(f"Documents/Letter to Joan{n}.txt", text)
 def fill():
     os.makedirs(at("Desktop"), exist_ok=True)
     with open(at("Desktop/FREE MEMORY.bin"), "wb") as f:

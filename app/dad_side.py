@@ -41,6 +41,13 @@ subprocess.run(["/.sprite/bin/sprite-env", "services", "start", "http"], capture
 import os; os.sync(); print(json.dumps("ok"))
 '''
 
+# What the penguins do when nobody presses their button. Works on an unplugged computer too: they are only files.
+LET_IN = r'''
+import json, sys
+sys.path.insert(0, "/home/sprite/app"); import desktop
+desktop.penguins(); print(json.dumps("ok"))
+'''
+
 # The desktop's own view of itself, or null if it doesn't answer.
 ANSWERS = r'''
 import json, urllib.request

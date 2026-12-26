@@ -52,8 +52,8 @@ def rule(change, head):
     """What the rules settle without asking anyone: (verdict, why), or None."""
     p = change["path"]
     if p in (LETTER, STRAY): return "dad", "His letter. Never thrown away, whatever anyone says."
-    if p.startswith("Documents/Letter to Joan "): return "dad", "Another copy of his letter. Kept, in a folder of its own."
-    if change["what"] in ("moved", "gone"): return "dad", "His. Put back where it was."
+    if p.startswith("Documents/Letter to Joan "): return "dad", "His letter again. Kept, in a folder called Other versions."
+    if change["what"] in ("moved", "gone"): return "dad", "His, so I put it back."
     if "Remote Helper" in p: return "danger", "This let a stranger see his screen."
     if "Virus Zapper" in p: return "danger", "It invents viruses, then asks for his card."
     if "The Bank (new number)" in p: return "danger", "That is not the bank."
@@ -83,7 +83,9 @@ def repair(good, good_id, save_id, sort=fixed_sort, notes=None):
     awake = bool(s.run(s.DAD, d.ANSWERS))
     s.save(s.DAD, save_id); s.fork_to_practice(save_id); yield "copied", {"desktop_was_answering": awake}
 
-    now = s.run(s.PRACTICE, d.LIST); changes = [c for c in compare(good, now) if c["path"] not in notes]      # a note that fell off isn't Dad's doing
+    now = s.run(s.PRACTICE, d.LIST); changes = [c for c in compare(good, now) if c["path"] not in (*notes, LETTER)]      # a note that fell off isn't Dad's doing, and finishing the letter isn't damage
+    for c in changes:
+        if c["path"] == STRAY: c.update({"what": "moved", "from": LETTER})
     small = [c["path"] for c in changes if c["what"] != "gone" and not c["path"].endswith(".bin")]
     data = read(s.PRACTICE, *small)
     if at not in data or data[at] != letter: data[at] = letter

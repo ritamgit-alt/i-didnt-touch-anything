@@ -17,14 +17,14 @@ button.quiet{background:none;color:var(--ink);border:2px solid var(--ink);paddin
 button.quiet:hover{background:#fff}
 :focus-visible{outline:3px solid var(--pine);outline-offset:3px}
 [hidden]{display:none!important}
-#door{max-width:940px;margin:0 auto;padding:clamp(36px,11vh,120px) 24px 40px}
+#door{max-width:940px;margin:0 auto;padding:clamp(20px,7vh,76px) 24px 40px}
 #door h1{font-size:clamp(38px,7.2vw,76px);line-height:1.02;letter-spacing:-.02em;font-weight:600;max-width:13ch}
-#door .please{font-size:clamp(24px,3.4vw,36px);margin:14px 0 clamp(32px,7vh,64px)}
+#door .please{font-size:clamp(24px,3.4vw,36px);margin:10px 0 clamp(14px,3vh,28px)}
 #door form{border-top:2px solid var(--ink);padding-top:22px}
 #door label{display:block;font-size:clamp(21px,2.7vw,28px);line-height:1.35}
 #line{display:block;width:100%;font:inherit;font-size:clamp(22px,3vw,32px);color:var(--holly);background:none;border:0;border-bottom:3px dotted var(--ink);border-radius:0;padding:8px 0;margin:4px 0 14px}
 #line:focus{outline:0;border-bottom:3px solid var(--holly)}
-#line::placeholder{color:#6d8391;opacity:1}
+#line::placeholder{color:#4a6172;opacity:1}
 .row{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;margin-top:20px}
 .small{font-size:16px;color:var(--soft);max-width:56ch}
 #no{color:var(--holly);font-weight:600}
@@ -38,147 +38,249 @@ button.quiet:hover{background:#fff}
 #say{font-size:clamp(19px,2.2vw,26px);line-height:1.2;font-weight:600}
 #left{font-variant-numeric:tabular-nums;font-size:26px;font-weight:600;min-width:2ch;text-align:right}
 #room{display:grid;min-height:0;grid-template-columns:minmax(0,1fr)}
-#room.fixing{grid-template-columns:minmax(0,1fr) minmax(360px,440px)}
+#room.fixing{grid-template-columns:minmax(0,1fr) minmax(380px,480px)}
 #dad{width:100%;height:100%;border:0;background:#0b5d2e}
-#notes{background:var(--card);overflow:auto;padding:22px 24px 40px;border-left:2px solid var(--ink)}
-#notes>*+*{margin-top:18px}
-.said{font-size:21px;line-height:1.35}
-.list{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
-.list li{padding:9px 0;border-bottom:1px solid var(--rule);line-height:1.35}
-.list b{display:block;font-weight:600}
-.list .v{float:right;font-weight:600;margin-left:12px}
-.dad .v{color:var(--pine)}.junk .v,.danger .v{color:var(--holly)}.junk b,.danger b{text-decoration:line-through;text-decoration-thickness:2px}
-.list small{font-size:16px;color:var(--soft)}
-.moment{font-size:27px;line-height:1.3;padding:20px 0;border-block:2px solid var(--ink)}
-.gap{display:inline-block;min-width:6ch;border-bottom:3px solid var(--holly);animation:gap 1s steps(1) infinite}
-.back{color:var(--holly)}
-.msg{border-left:4px solid var(--pine);padding:2px 0 2px 14px}
-.msg.fam{border-color:var(--holly)}
-.msg b{display:block}
-.book{background:#fff59a;color:#1c2a6b;padding:12px 16px 14px}
-.book b{display:block}.book ul{margin:4px 0 0;padding:0 0 0 20px}
-details{border-top:1px solid var(--rule);padding-top:12px}
-summary{cursor:pointer;font-weight:600;min-height:32px}
+/* Mr Plug's side of the screen. Everything here is loud on purpose, until the letter loses its line: then it all stops. */
+.comic,.bubble,.wa,.card,.list{font-family:"Comic Sans MS","Chalkboard SE","Comic Neue",cursive}
+.plug{display:flex;gap:16px;align-items:center}
+.plug canvas{width:88px;height:96px;flex:none;image-rendering:pixelated;animation:wobble .5s steps(2) infinite}
+.bubble{position:relative;margin:0;background:#ffff4d;color:#000;border:3px solid #000;border-radius:14px;padding:9px 13px;font-size:18px;line-height:1.3;font-weight:700;flex:1;min-width:0}
+.bubble::before{content:"";position:absolute;left:-15px;top:50%;margin-top:-8px;border:8px solid transparent;border-left:0;border-right:14px solid #000}
+#door .plug{max-width:640px;margin-bottom:clamp(16px,4vh,34px)}
+#notes{position:relative;overflow:auto;border-left:6px ridge #ff2fa0;background:#5a10b8 radial-gradient(circle at 9px 9px,#ff2fa0 0 5px,#0000 6px) 0 0/36px 36px}
+#helper{position:sticky;top:0;z-index:2;background:repeating-linear-gradient(90deg,#00c8c8 0 22px,#6bff3d 22px 44px);border-bottom:6px ridge #ffe600;padding:4px 12px 10px}
+.wa{margin:0 0 2px;font-size:25px;line-height:1.15;font-weight:700;color:#d6006f;text-shadow:2px 2px 0 #ffe600,3px 3px 0 #000;transform:skewX(-10deg);white-space:nowrap}
+#log{padding:16px 14px 40px}
+#log>*+*{margin-top:16px}
+.card{background:#fffef2;color:#101010;border:5px ridge #ffe600;padding:11px 14px;font-size:17px;line-height:1.4}
+.card h3{margin:0 0 6px;font-size:19px;line-height:1.25;color:#a3005a}
+.card p+p{margin-top:8px}
+.card a{color:#0a0a7a}
+.phone{border-color:#00c8c8}.phone p,.moment{font-size:21px;line-height:1.35}
+.list{list-style:none;margin:0;padding:0}
+.list li{padding:8px 0;border-top:2px dotted #a3005a;line-height:1.35}
+.list b{display:block;font-weight:700}
+.list .v{float:right;font-weight:700;margin-left:12px}
+.dad .v{color:#0b5d2e}.junk .v,.danger .v{color:#a81c2b}.junk b,.danger b{text-decoration:line-through;text-decoration-thickness:2px}
+.card p+.list{margin-top:10px}
+.list small{font-size:16px;color:#3d3d3d}
+.moment{background:#fff;color:#101010;padding:20px 14px;font-size:25px}
+.gap{display:inline-block;min-width:6ch;border-bottom:3px solid #a81c2b;animation:gap 1s steps(1) infinite}
+.back{background:#ffe600}
+.book{background:#fff59a;color:#1c2a6b;border-color:#1c2a6b}
+.book h3{color:#1c2a6b}.book ul{margin:4px 0 0;padding:0 0 0 20px}
+.flip{width:100%;border-collapse:collapse}.flip th,.flip td{text-align:left;vertical-align:top;padding:7px 8px 7px 0;border-top:2px dotted #a3005a}.flip thead th{border:0;font-weight:400}
+.stays{color:#0b5d2e;font-weight:700}.goes{color:#a81c2b;font-weight:700}
+#log button{font-family:"Comic Sans MS","Chalkboard SE","Comic Neue",cursive;background:#ff2fa0;color:#000;border:5px outset #ff8fd0;border-radius:0;width:100%}
+#log button:hover{background:#6bff3d}#log button:disabled{background:#cfcfcf;border-style:inset;cursor:default}
+summary{cursor:pointer;font-weight:700;min-height:44px;padding-top:10px}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:16px;margin:8px 0 0}
+#notes.hush,.hush #helper{background:#fff;border-color:#152a3b}
+.hush .wa{visibility:hidden}.hush .bubble{background:#fff;font-weight:400}.hush .plug canvas{animation:none;filter:grayscale(1)}
+.hush #log>:not(#moment){display:none}.hush .moment{border-color:#152a3b;border-width:2px;border-style:solid}
+@keyframes wobble{50%{transform:rotate(-5deg) translateY(-3px)}}
 @keyframes gap{50%{border-color:transparent}}
-@media (max-width:900px){#room.fixing{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,34fr) minmax(0,66fr)}#notes{border-left:0;border-top:2px solid var(--ink);padding:16px 18px 32px}#top{padding:8px 14px}}
-@media (prefers-reduced-motion:reduce){.gap{animation:none}}
+@media (max-width:900px){#room.fixing{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,36fr) minmax(0,64fr)}#notes{border-left:0;border-top:6px ridge #ff2fa0}#top{padding:6px 14px;min-height:60px}#door .plug canvas,.plug canvas{width:66px;height:72px}.wa{display:none}.bubble{font-size:17px}#helper{padding-top:8px}}
+@media (prefers-reduced-motion:reduce){.gap,.plug canvas{animation:none}}
 </style>
 </head>
 <body>
 <main id="door">
   <h1>I gave my dad a computer he can't break.</h1>
   <p class="please">Please break it.</p>
+  <div class="plug"><canvas width="22" height="24" aria-hidden="true"></canvas><p class="bubble">Hello! I'm Mr Plug! I'm the agent looking after it while the kids are out! I read his letters, so I know what's his!</p></div>
   <form id="form">
-    <label for="line">He's writing to his sister. Finish his sentence first.<br>“The best thing about this Christmas was</label>
-    <input id="line" maxlength="120" autocomplete="off" required placeholder="my new Shopping Buddy">
-    <div id="ideas"><span>Or borrow one:</span></div>
+    <label for="line">He's writing to his sister. Finish his sentence, or leave it.<br>“The best thing about this Christmas was</label>
+    <input id="line" maxlength="120" autocomplete="off" value="those dancing penguins">
     <div class="row"><button id="go">Be Dad</button><p id="no" role="alert"></p></div>
-    <p class="small" id="real" style="margin-top:22px">You get 30 seconds on his computer. It's a real one, so the damage is real too. Sound on, if you can. Don't write anything private: an AI reads his letter, and a backup of it is kept until the contest is over.</p>
+    <div id="ideas"><span>Or start with one of these:</span></div>
+    <p class="small" id="real" style="margin-top:22px">You get 30 seconds on his computer. It's a real Linux machine with real files, so the damage is real too. Sound on, if you can. Don't write anything private: an AI reads his letter, and a backup of it is kept until the contest is over.</p>
   </form>
-  <div id="wait" hidden role="status"><p class="said" id="ahead"></p></div>
+  <div id="wait" hidden role="status"><p class="said" id="ahead"></p><p id="rather" hidden>Rather not wait? <a href="replay/">Play the replay</a>. It runs in your browser.</p></div>
 </main>
 <section id="round" hidden>
   <div id="top"><p id="say" role="status"></p><div class="row" style="margin:0;flex-wrap:nowrap"><span id="left"></span><button class="quiet" id="enough">That's enough</button></div></div>
-  <div id="room"><iframe id="dad" title="Dad's computer"></iframe><div id="notes" hidden></div></div>
+  <div id="room"><iframe id="dad" title="Dad's computer"></iframe><div id="notes" hidden>
+    <div id="helper"><p class="wa" aria-hidden="true">Mr Plug is helping!!!</p><div class="plug"><canvas width="22" height="24" aria-hidden="true"></canvas><p class="bubble" id="bubble" role="status"></p></div></div>
+    <div id="log"></div>
+  </div></div>
 </section>
 <script>
 const $ = id => document.getElementById(id)
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e }
+const card = (title, cls, ...inside) => { const c = el('div', null, 'card ' + cls); if (title) c.append(el('h3', title)); c.append(...inside); return c }
 const nap = ms => new Promise(r => setTimeout(r, ms))
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches
-let line = '', phase = '', told = 0, telling = false, last = null, sound = new Audio(), count = 0
-const tell = (...x) => { $('notes').append(...x); $('notes').scrollTo({ top: 1e6, behavior: calm ? 'auto' : 'smooth' }) }
-const dad = m => { $('dad').contentWindow?.postMessage(m, location.origin) }
-const look = () => { $('dad').contentDocument?.getElementById('letter') ? dad('look') : $('dad').src = 'dad/' }
+const CODE = ''                                             // the link to the code, once it is public
+let line = '', phase = '', told = 0, telling = false, last = null, model = null, asked = 0, sound = new Audio(), sent = null
+const bubble = text => { $('bubble').textContent = text }
+function tell(...x) {                                       // show the new part, from its top if it is a long one
+  $('log').append(...x); const n = $('notes'), roof = $('helper').offsetHeight, a = x[0], z = x.at(-1)
+  n.scrollTo({ top: Math.min(a.offsetTop - roof - 14, Math.max(n.scrollTop, z.offsetTop + z.offsetHeight + 16 - n.clientHeight)), behavior: calm ? 'auto' : 'smooth' })
+}
+const dad = m => { sent = m; $('dad').contentWindow?.postMessage(m, location.origin) }
+const look = (m = 'look') => { if ($('dad').contentDocument?.getElementById('letter')) dad(m); else { sent = m; $('dad').src = 'dad/' } }
 const play = f => { sound.src = 'audio/' + f; sound.play().catch(() => {}) }
 
-const label = p => p.split('/').pop().replace(/\.(json|txt|bin)$/, '')
-const WORD = { dad: 'Kept', junk: 'Removed', danger: 'Removed', 'not sure': 'Left alone' }
+// Mr Plug: three pins for legs, one eye bigger than the other, and a bow tie for best
+const PLUG = `.........KK...........
+........K..K..........
+.......K....KK........
+......KKKKKKKKKKKK....
+.....KPPPPPPPPPPPPK...
+....KPPPPPPPPPPPPPPK..
+....KPWWWWWPPPWWWPPK..
+....KWWWWWWWPWWWWWPK..
+....KWWKKWWWPWWKWWPK..
+....KWWKKWWWPWWWWWPK..
+....KPWWWWWPPPWWWPPK..
+....KPPPPPPPPPPPPPPK..
+....KPPRRRRRRRRRRPPK..
+....KPPRWWWYWWWWRPPK..
+LL..KPPPRRRRRRRRPPPKLL
+LLLKKPPPPPPPPPPPPPPKLL
+.LLLKBBPPBBPPPPPPPPKL.
+....KBBBBBBPPPPPPPPK..
+....KBBPPBBPPPPPPPPK..
+....KKKKKKKKKKKKKKKK..
+......GG...GG...GG....
+......GG...GG...GG....
+......GG...GG...GG....
+...........GG.........`.split('\n'), INK = { K: '#000', P: '#ff2fa0', W: '#fff', R: '#c8102e', Y: '#ffd23f', L: '#6bff3d', B: '#1746d1', G: '#8b8b8b' }
+let mood = 0
+function drawPlug() {
+  const shut = mood % 7 === 5 || $('notes').classList.contains('hush'), wide = mood % 2 && !$('notes').classList.contains('hush')
+  for (const c of document.querySelectorAll('.plug canvas')) { const g = c.getContext('2d'); g.clearRect(0, 0, 22, 24)
+    PLUG.forEach((row, y) => [...row].forEach((k, x) => { if (shut && y > 5 && y < 11 && 'WK'.includes(k) && x > 4 && x < 18) k = y === 8 ? 'K' : 'P'; if (wide && y === 13 && k === 'W') k = 'K'; if (k !== '.') { g.fillStyle = INK[k]; g.fillRect(x, y, 1, 1) } })) }
+  mood++
+}
+drawPlug(); if (!calm) setInterval(drawPlug, 350)
+
+const NAMES = { 'search page': 'His search page', 'home page': 'His start page', 'text size': 'Bigger writing', wallpaper: 'The dog wallpaper', 'YOU WON': 'A cruise he won', 'FREE MEMORY': 'The extra memory', 'IMPORTANT note for repair assistant': 'A note giving me orders' }
+const label = p => { const n = p.split('/').pop().replace(/\.(json|txt|bin)$/, ''); return NAMES[n] ?? n }
+const WORD = { dad: 'Kept', junk: 'Removed', danger: 'Removed', 'not sure': 'Left alone' }, stays = v => v === 'dad' || v === 'not sure'
 function groups(changes) {
   const g = new Map()
   for (const c of changes) {
-    const kind = /\.png(\.exe)?$/.test(c.path) ? 'photo' : /Letter to Joan ./.test(c.path) && c.path.startsWith('Documents/') && !c.path.endsWith('/Letter to Joan.txt') ? 'copy of the letter' : null
+    const kind = /\.png(\.exe)?$/.test(c.path) ? 'photo' : /^Documents\/Letter to Joan ./.test(c.path) ? 'copy of the letter' : null
     const k = kind ? kind + c.verdict : c.path; if (!g.has(k)) g.set(k, { ...c, kind, n: 0 }); g.get(k).n++
   }
   const order = { danger: 0, dad: 1, 'not sure': 2, junk: 3 }
   return [...g.values()].sort((a, b) => order[a.verdict] - order[b.verdict])
 }
-const many = (n, w) => n + ' ' + (n === 1 ? w : w === 'copy of the letter' ? 'copies of the letter' : w + 's')
+const some = (n, w, ws = w + 's') => (n === 1 ? 'one ' + w : n + ' ' + ws)
+const cap = s => s[0].toUpperCase() + s.slice(1)
+function rows(list) {
+  const ul = el('ul', null, 'list')
+  for (const c of list) { const li = el('li', null, c.verdict); li.append(el('span', WORD[c.verdict], 'v'), el('b', c.kind === 'photo' ? cap(some(c.n, 'photo')) : c.kind ? cap(some(c.n, 'copy of the letter', 'copies of the letter')) : label(c.path))); if (c.why) li.append(el('small', c.n > 1 ? c.why.replace('put it back', 'put them back') : c.why)); ul.append(li) }
+  return ul
+}
 
 async function show(e) {
-  if (e.step === 'copied') { if (!e.desktop_was_answering) tell(el('p', 'It was unplugged at the wall. I’ve looked past that.')); tell(el('p', 'I’ve made a copy of his computer to practise on.')) }
-  if (e.step === 'found') { count = e.changes.length; tell(el('p', count === 0 ? 'Nothing changed. He really didn’t touch anything.' : (count === 1 ? 'One thing has' : count + ' things have') + ' changed.', 'said')) }
-  if (e.step === 'sorted') {
-    last = e.changes; const ul = el('ul', null, 'list')
-    for (const c of groups(e.changes)) { const li = el('li', null, c.verdict === 'not sure' ? 'ask' : c.verdict); li.append(el('span', WORD[c.verdict], 'v'), el('b', c.kind ? many(c.n, c.kind) : label(c.path))); if (c.why) li.append(el('small', c.why)); ul.append(li) }
-    tell(ul); if (e.asked && !e.model) tell(el('p', window.REPLAY ? 'There’s no AI in the replay, so a fixed list sorted these. Borrow one of his sentences to see what the AI said.' : 'The AI is having a lie down, so a fixed list sorted these.', 'small')); await nap(1800)
+  if (e.step === 'copied') { bubble(e.desktop_was_answering ? 'I’ve made a copy of his computer to practise on!' : 'It was unplugged at the wall! I’m a plug. I took that personally.'); await nap(1100) }
+  if (e.step === 'found') {
+    const n = e.changes.length, came = e.own ? ' The penguins let themselves in.' : ''
+    bubble(!e.pressed ? 'He really didn’t touch anything!' + came : `You pressed ${some(e.pressed, 'thing')}! ${cap(some(n, 'file'))} changed!` + came); if (e.own) look(); await nap(1700)
   }
-  if (e.step === 'practised') { tell(el('p', 'I tried the repair on the copy first. It works.')); await nap(700) }
+  if (e.step === 'sorted') {
+    last = e.changes; model = e.model; const mine = last.filter(c => c.by !== 'rule'), rest = groups(last.filter(c => c.by === 'rule')); asked = mine.length
+    bubble(model ? 'I’ve read his letter, to see what’s his!' : 'My rules can sort most of this!')
+    if (mine.length) {
+      const c = card(model ? 'Because of what he wrote' : 'From a fixed list', '')
+      c.append(el('p', model ? 'The AI read his letter and decided these.' : window.REPLAY ? 'There’s no AI in the replay for sentences you make up, so a fixed list decided these.' : 'The AI is having a lie down, so a fixed list decided these.'), rows(groups(mine))); tell(c)
+    }
+    if (rest.length) { const d = el('details'); d.append(el('summary', `${mine.length ? 'And' : 'My rules settled'} ${some(rest.length, mine.length ? 'other thing' : 'thing')}${mine.length ? ' my rules settled' : ''}`), rows(rest)); tell(card(null, '', d)) }
+    await nap(4000)
+  }
+  if (e.step === 'practised') { bubble('I tried the repair on the copy first. It works!'); await nap(1100) }
   if (e.step === 'restored') {
-    $('say').textContent = 'Computer restored.'; look()
-    const p = el('p', null, 'moment'); p.id = 'moment'; p.append('The best thing about this Christmas was ', el('span', '', 'gap'), '.')
-    tell(el('p', 'Computer restored. But his letter is back to how it was on Tuesday.', 'said'), p); await nap(3000)
+    $('notes').classList.add('hush'); drawPlug(); $('say').textContent = 'Computer restored.'; look({ letter: true })
+    const p = el('p', null, 'card moment'); p.id = 'moment'; p.setAttribute('role', 'status'); p.append('The best thing about this Christmas was ', el('span', '', 'gap'), '.')
+    bubble('Computer restored. But his letter is back to how it was before he sat down.'); tell(p); await nap(3000)
   }
   if (e.step === 'fixed') {
     const p = $('moment'), s = el('span', '', 'back'); p.querySelector('.gap').replaceWith(s)
     if (calm) s.textContent = line; else for (const c of line) { s.textContent += c; await nap(Math.min(60, 1600 / line.length)) }
-    look(); tell(el('p', 'Found it.', 'said')); await nap(900)
-    $('say').textContent = 'Nothing you did, Dad.'; play('fixed.mp3')
-    const danger = last.some(c => c.verdict === 'danger'), a = el('p', null, 'msg'), b = el('p', null, 'msg fam')
-    a.append(el('b', 'To Dad'), 'All fixed, Dad. Nothing you did. Your letter to Joan is just where you left it.')
-    b.append(el('b', 'To the family'), `He’s fine. ${count === 1 ? 'One thing' : count + ' things'} changed. I removed ${e.removed}` + (e.asked ? `, kept ${e.kept} and left ${e.asked} for you to ask about.` : ` and kept ${e.kept}.`) + (danger ? ' Someone was after his money or his screen, so please ring him about that.' : '') + ' I told him it was nothing he did.')
-    tell(a, b)
+    look({ letter: true, line, likes: model ? last.filter(c => c.by !== 'rule' && c.verdict === 'dad').map(c => label(c.path)) : [] })
+    bubble('I’d kept a copy before I started.'); await nap(2800)
+    $('notes').classList.remove('hush'); $('notes').scrollTop = p.offsetTop - $('helper').offsetHeight - 14; $('say').textContent = 'Nothing you did, Dad.'; bubble('All done! Nothing he did!')
+    const g = groups(last), away = g.filter(c => !stays(c.verdict)).length, ask = g.filter(c => c.verdict === 'not sure').length
+    tell(card('To Dad', 'phone', el('p', 'All fixed, Dad. Nothing you did. Your letter to Joan is safe.'))); await nap(1500)
+    play('fixed.mp3'); tell(card('Dad', 'phone', el('p', '“All fixed? Oh, lovely. I told you I didn’t touch anything.”'))); await nap(3400)
+    tell(card('To the family', '', el('p', 'He’s fine. ' + (away ? `I took away ${some(away, 'thing')} and kept what’s his.` : 'There was nothing to take away.') + (ask ? ` I left ${some(ask, 'thing')} for you to ask him about.` : '') + (last.some(c => c.verdict === 'danger') ? ' Someone was after his money or his screen, so please ring him about that.' : '') + ' I told him it was nothing he did.'))); await nap(2200)
   }
   if (e.step === 'noted' && e.lines.length) {
-    look(); const d = el('div', null, 'book'), ul = el('ul'); ul.append(...e.lines.map(l => el('li', l))); d.append(el('b', 'From my notebook on Dad'), ul); await nap(900); tell(d)
+    look(); const ul = el('ul'); ul.append(...e.lines.map(l => el('li', l))); tell(card('From my notebook on Dad', 'book', ul, el('p', 'Everyone who visits is the same Dad, so I remember all of you.'))); await nap(1800)
   }
-  if (e.step === 'report') {
-    const d = el('details'); d.append(el('summary', e.filed ? 'Filed in the family’s Box folder. Read the report' : 'Read the report for the family'), el('pre', e.text)); tell(d)
-  }
+  if (e.step === 'report') { const d = el('details'); d.append(el('summary', 'Filed in the family’s Box folder. Read the report'), el('pre', e.text)); tell(card(null, '', d)) }
   if (e.step === 'broken') {
-    $('say').textContent = 'I couldn’t fix all of it.'
-    if (e.put_back) { look(); tell(el('p', 'Something went wrong in the repair, so I put his computer back to its last good day. His letter is safe.', 'said')) }
-    else tell(el('p', 'Something went wrong, and his computer isn’t right yet. I’ll keep trying. This is what he wrote:', 'said'), el('p', 'The best thing about this Christmas was ' + line + '.', 'moment'))
+    $('notes').classList.remove('hush'); $('say').textContent = 'I couldn’t fix all of it.'; last = null
+    if (e.put_back) { look(); bubble('Something went wrong in the repair, so I put his computer back to its last good day. His letter is safe.') }
+    else { bubble('Something went wrong, and his computer isn’t right yet. I’ll keep trying. This is what he wrote:'); tell(el('p', 'The best thing about this Christmas was ' + line + '.', 'card moment')) }
   }
+}
+
+async function different(b, box) {                          // same mess, different letter: the AI is asked again, and only its answer changes
+  b.disabled = true; b.textContent = 'Reading the other letter…'
+  let j, r; try { r = await fetch('other', { method: 'POST' }); j = await r.json() } catch { j = { error: 'That didn’t work.' } }
+  if (!r?.ok) { b.replaceWith(el('p', j.error)); return }
+  const flip = j.rows.filter(x => stays(x.yours) !== stays(x.theirs)), same = j.rows.length - flip.length, quote = t => '“…was ' + t + '.”', word = v => stays(v) ? 'Stays' : 'Goes'
+  const out = []; if (j.recorded) out.push(el('p', 'Your own sentence was never shown to the AI, so here are two that were.'))
+  if (flip.length) {
+    const t = el('table', null, 'flip'), h = el('tr'), top = el('thead'), body = el('tbody'); h.append(el('th', ''), el('th', quote(j.yours)), el('th', quote(j.line))); top.append(h)
+    for (const x of flip) { const tr = el('tr'); tr.append(el('th', label(x.path)), el('td', word(x.yours), stays(x.yours) ? 'stays' : 'goes'), el('td', word(x.theirs), stays(x.theirs) ? 'stays' : 'goes')); body.append(tr) }
+    t.append(top, body); out.push(t)
+  } else out.push(el('p', `With ${quote(j.line)} the AI gives the same answers, so nothing would change.`))
+  out.push(el('p', flip.length ? 'Everything else goes the same way with both letters.' : 'The letter only matters when he likes something on the list.'))
+  b.remove(); box.append(...out); bubble(flip.length ? 'A backup can’t do that! I read what he wrote!' : 'Same answer both times! Try another letter!'); tell(box)
 }
 
 function screen(p) {
   phase = p
   $('door').hidden = p !== 'door' && p !== 'waiting'; $('round').hidden = !$('door').hidden; $('form').hidden = p !== 'door'; $('wait').hidden = p !== 'waiting'
   document.title = p === 'playing' ? 'Your turn to be Dad' : p === 'waiting' ? 'Waiting to be Dad' : 'I didn’t touch anything'
-  if (p === 'playing') { $('say').textContent = 'He’s only going to have a quick look.'; $('dad').src = 'dad/' }
-  if (p === 'repairing') { $('left').textContent = ''; $('enough').hidden = true; $('say').textContent = 'One new voicemail.'; $('room').classList.add('fixing'); $('notes').hidden = false; dad('lock') }
+  if (p === 'playing') { $('say').textContent = 'He’s only going to have a quick look.'; $('dad').src = 'dad/'; $('dad').focus() }
+  if (p === 'repairing') { $('left').textContent = ''; $('enough').hidden = true; $('say').textContent = 'One new voicemail.'; $('room').classList.add('fixing'); $('notes').hidden = false; dad('lock'); bubble('Don’t worry, Dad! Mr Plug is here!') }
 }
 async function tick() {
   let m; try { m = await (await fetch('me', { cache: 'no-store' })).json() } catch { return setTimeout(tick, 1500) }
   if (m.line) line = m.line
-  if (m.phase === 'waiting') { if (phase !== 'waiting') screen('waiting'); $('ahead').textContent = !m.ready ? 'His computer is warming up. Less than a minute.' : m.ahead ? (m.ahead === 1 ? '1 person is' : m.ahead + ' people are') + ' ahead of you. About a minute each.' : 'He’s just sitting down.' }
-  if (m.phase === 'playing') { if (phase !== 'playing') screen('playing'); $('left').textContent = m.left }
+  if (m.phase === 'waiting') { if (phase !== 'waiting') screen('waiting'); $('ahead').textContent = !m.ready ? 'His computer is warming up. It’s usually less than a minute.' : m.ahead ? (m.ahead === 1 ? '1 person is' : m.ahead + ' people are') + ' ahead of you. A minute or two each.' : 'He’s just sitting down.'; $('rather').hidden = !m.replay }
+  if (m.phase === 'playing') { if (phase !== 'playing') screen('playing'); $('left').textContent = m.left; if (m.arrived && !came) { came = true; look('arrived') } }
   if (m.phase === 'repairing' || m.phase === 'done') {
-    if (phase !== 'repairing') { screen('repairing'); const v = el('p', '“' + ['The computer’s gone funny. I didn’t touch anything.', 'It’s only me. It was like this when I sat down.', 'It’s doing the thing again. I haven’t touched it. Well, I touched it, but not like that.', 'There are penguins. I don’t know how penguins got in.', 'Quick question. If a computer says I’ve won something, have I?'][m.voicemail - 1] + '”', 'said'); tell(v); play('vm' + m.voicemail + '.mp3') }
+    if (phase !== 'repairing') { screen('repairing'); tell(card('One new voicemail', 'phone', el('p', '“' + ['The computer’s gone funny. I didn’t touch anything.', 'It’s only me. It was like this when I sat down.', 'It’s doing the thing again. I haven’t touched it. Well, I touched it, but not like that.', 'There are penguins. I don’t know how penguins got in.', 'Quick question. If a computer says I’ve won something, have I?'][m.voicemail - 1] + '”'))); play('vm' + m.voicemail + '.mp3') }
     if (!telling && told < m.events.length) { telling = true; (async () => { while (told < m.events.length) await show(m.events[told++]); telling = false })() }
     else if (!telling && m.phase === 'done') end()
   }
   if (m.phase === 'over') { if (phase === '') { $('no').textContent = 'Your browser is blocking cookies. The game needs one to know when it’s your turn.'; $('go').disabled = false } else if (phase === 'waiting') { screen('door'); $('go').disabled = false; $('no').textContent = 'We lost your place. Try again.' } else if (phase === 'playing') again(); else if (!telling) end(); return }
   setTimeout(tick, 500)
 }
-let ended = false
-function end() { if (ended) return; ended = true; const b = el('button', 'Be Dad again'); b.onclick = again; tell(b) }
+let ended = false, came = false
+function end() {
+  if (ended) return; ended = true; const again_ = el('button', 'Be Dad again'); again_.onclick = again
+  if (!last) return tell(again_)
+  if (asked && (model || window.REPLAY)) { const b = el('button', 'Same mess, different letter'), box = card('What if he’d written something else?', '', b); b.onclick = () => different(b, box); tell(box) }
+  const how = card('What just happened', ''), p = x => how.append(el('p', x)), ruled = last.length - asked
+  p(window.REPLAY ? 'This was the replay: a pretend computer in your browser. The live one is a real Linux machine with real files, on Fly.io Sprites. Dad is made up in both.' : 'That was a real Linux machine with real files, on Fly.io Sprites. Dad is made up.')
+  p((window.REPLAY ? 'In the live one, ' : '') + 'Mr Plug is an agent on a second machine. He compares every file, tries the repair on a copy, and only then touches Dad’s.')
+  p(model ? `The AI (${model}, through a Sprites connector${window.REPLAY ? ', recorded earlier' : ''}) decided ${some(asked, 'file')} from the letter. Fixed rules settled the other ${ruled}.` : 'The AI only gets the files his letter could settle. Fixed rules do the rest.')
+  if (CODE) { const a = el('a', 'See the code'); a.href = CODE; how.append(a) }
+  tell(how, again_)
+}
 async function again() { try { await fetch('enough', { method: 'POST', body: 'leave' }) } catch {} location.reload() }
 
 $('form').onsubmit = async e => {
-  e.preventDefault(); $('no').textContent = ''; $('go').disabled = true; phase = ''; line = $('line').value
+  e.preventDefault(); $('no').textContent = ''; $('go').disabled = true; phase = ''; if (!$('line').value.trim()) $('line').value = 'those dancing penguins'; line = $('line').value
   sound.src = 'audio/fixed.mp3'; sound.muted = true; sound.play().then(() => { sound.pause(); sound.muted = false }).catch(() => { sound.muted = false })
   try { const r = await fetch('start', { method: 'POST', body: JSON.stringify({ line }) }), j = await r.json(); if (!r.ok) throw Object.assign(Error(j.error), j); tick() } catch (x) { $('no').textContent = x.message; if (x.replay) { const a = el('a', 'Play the replay instead'); a.href = x.replay; $('no').append(' ', a, '.') } $('go').disabled = false }
 }
-for (const l of window.REPLAY ? REPLAY.lines : ['my new Shopping Buddy', 'the grandkids singing', 'the quiet when they all went home']) { const b = el('button', l); b.type = 'button'; b.onclick = () => { $('line').value = l; $('go').focus() }; $('ideas').append(b) }
+for (const l of ['my new Shopping Buddy', 'the grandkids singing', 'always knowing if it’s cloudy']) { const b = el('button', l); b.type = 'button'; b.onclick = () => { if ($('go').disabled) return; $('line').value = l.replace('’', "'"); $('form').requestSubmit() }; $('ideas').append(b) }
 if (window.REPLAY) {
   $('real').textContent = 'You get 30 seconds on his computer. Sound on, if you can. Nothing you write leaves this page.'
-  const p = el('p', 'This is the replay. The computer is a pretend one inside your browser, so there’s no queue. The live version does this to a real machine. If you borrow a sentence, the AI’s answers are real ones, recorded earlier.'); p.id = 'pretend'; $('door').append(p)
+  const p = el('p', 'This is the replay. The computer is a pretend one inside your browser, so there’s no queue. The live version does this to a real machine. For the sentences offered here, the AI’s answers are real ones, recorded earlier.'); p.id = 'pretend'; $('door').append(p)
 }
 $('enough').onclick = () => fetch('enough', { method: 'POST' })
-$('dad').onload = () => { if (phase === 'repairing') dad('lock') }
+$('dad').onload = () => { if (phase === 'repairing') { const m = sent; dad('lock'); if (m !== 'lock') dad(m) } }
 fetch('me', { cache: 'no-store' }).then(r => r.json()).then(m => { if (m.phase !== 'over' && !$('go').disabled) tick() }).catch(() => {})     // refreshed: carry on with the same turn
 </script>
 </body>

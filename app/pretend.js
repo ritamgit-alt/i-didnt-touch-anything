@@ -3,7 +3,7 @@
 // replay_test.py checks that it ends up exactly where the real code does.
 (root => {
   const LETTER = 'Documents/Letter to Joan.txt', STRAY = 'Toolbars/Temp/Letter to Joan.txt', GAP = '______', COPY = 'Documents/Letter to Joan '
-  const text = f => typeof f === 'string' ? f : null, cap = s => s[0].toUpperCase() + s.slice(1), s = n => n === 1 ? '' : 's'
+  const cap = s => s[0].toUpperCase() + s.slice(1), s = n => n === 1 ? '' : 's'
   const nth = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' })[n % 10] || 'th')
   const clean = l => Array.from(l.replace(/[\p{Cc}\p{Cs}\p{Zl}\p{Zp}\u202a-\u202e\u2066-\u2069]/gu, ' ').split(/\s+/).filter(Boolean).join(' ')).slice(0, 120).join('').replace(/[. ]+$/, '')
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
@@ -23,6 +23,7 @@
       if (b === 'again') { const t = this.files[this.at()]; for (const n of this.D.copies) this.files[COPY + n + '.txt'] = t }
       if (b === 'unplug') this.on = false
     }
+    letIn() { Object.assign(this.files, this.D.effects.penguins) }
     state() {
       const F = this.files, at = this.at(), base = f => f.slice(0, -4), list = k => this.names(k).map(f => ({ name: f, size: k + '/' + f in F ? bytes(F[k + '/' + f]) : 0 }))
       return { letter: at && F[at], letter_at: at, settings: Object.fromEntries(this.names('Settings').map(f => [base(f), F['Settings/' + f].trim()])),
@@ -41,7 +42,7 @@
   }
 
   function repair(D, pc, line, notes) {                    // what the front desk does, all at once: the events and the two computers it leaves behind
-    const good = { ...D.seed, ...notes }, now = { ...pc.files }, at = pc.at(), letter = now[at], changes = compare(good, now).filter(c => !(c.path in notes)), ev = []
+    const good = { ...D.seed, ...notes }, now = { ...pc.files }, at = pc.at(), letter = now[at], changes = compare(good, now).filter(c => !(c.path in notes) && c.path !== LETTER).map(c => c.path === STRAY ? { path: STRAY, what: 'moved', from: LETTER } : c), ev = []
     ev.push(['copied', { desktop_was_answering: pc.on }], ['found', { changes: changes.map(c => ({ ...c })) }])
     const ai = D.answers[line.toLowerCase()], open = []
     for (const c of changes) {
@@ -59,7 +60,7 @@
     }
     const n = (...v) => changes.filter(c => v.includes(c.verdict)).length
     ev.push(['fixed', { kept: n('dad'), removed: n('junk', 'danger'), asked: n('not sure'), versions }])
-    return { events: ev, changes, restored: { ...D.seed }, fixed: { ...D.seed, ...notes, ...carry }, items: changes.filter(c => !c.path.startsWith('Documents/Letter')).map(c => [c.path.split('/').pop(), c.verdict]) }
+    return { events: ev, changes, restored: { ...D.seed }, fixed: { ...D.seed, ...notes, ...carry } }
   }
 
   class Notebook {
@@ -88,20 +89,14 @@
     }
   }
 
-  function report(D, at, seconds, changes, lines) {
-    const g = new Map()
-    for (const c of changes) {
-      let n = c.path.split('/').pop().replace(/\.(json|txt|bin)$/, ''); if (/\.png(\.exe)?$/.test(c.path)) n = 'photos'; else if (c.path.startsWith(COPY)) n = 'copies of his letter'
-      const k = c.verdict + '|' + n; if (!g.has(k)) g.set(k, { v: c.verdict, n, i: 0, why: c.by === 'rule' ? c.why : D.safe[c.verdict] }); g.get(k).i++
-    }
-    const rows = [...g.values()].sort((a, b) => a.v < b.v ? -1 : a.v > b.v ? 1 : a.n < b.n ? -1 : 1), t = new Date(at * 1000), iso = t.toISOString()
-    const part = (title, v) => { const r = rows.filter(x => x.v === v).map(x => `- ${['photos', 'copies of his letter'].includes(x.n) ? x.i + ' ' : ''}${x.n}. ${x.why}`); return r.length ? [title, ...r, ''] : [] }
-    const c = changes.length, day = t.getUTCDate() + ' ' + ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][t.getUTCMonth()]
-    return [`What happened to Dad's computer, ${day}, ${iso.slice(11, 16)} UTC`, '', "He says he didn't touch anything. " + (c ? `${c === 1 ? 'One thing' : c + ' things'} had changed.` : 'Nothing had changed.') + ` It took me ${Math.round(seconds)} seconds.`, '',
-      ...part("Removed because it wasn't safe. Please ring him about this:", 'danger'), ...part('Removed:', 'junk'), ...part('Kept:', 'dad'), ...part('Left alone:', 'not sure'),
-      "His letter to Joan is safe. I haven't copied any of it here.", '', ...(lines.length ? ['From my notebook:', ...lines.map(l => '- ' + l), ''] : [])].join('\n')
+  const notable = (changes, own) => changes.filter(c => !c.path.includes('Letter to Joan') && !(own && c.path.includes('Dancing Penguins') && c.verdict !== 'dad')).map(c => [c.path.split('/').pop(), c.verdict])
+  function other(D, line, changes) {                       // the same changes, sorted for somebody else's sentence, from the recorded answers
+    const mine = D.answers[line.toLowerCase()], open = changes.filter(c => c.by !== 'rule'), yes = ['dad', 'not sure'], recorded = !mine
+    const stayed = open.some(c => c.path.includes('Dancing Penguins') && yes.includes(c.verdict)); let pick = D.other[stayed ? 1 : 0]; if (pick.toLowerCase() === line.toLowerCase()) pick = D.other[stayed ? 0 : 1]
+    const yours = recorded ? D.other[1] : line; if (recorded) pick = D.other[0]
+    return { yours, line: pick, model: D.model, recorded, rows: open.map(c => ({ path: c.path, yours: D.answers[yours.toLowerCase()][c.path][0], theirs: D.answers[pick.toLowerCase()][c.path][0], why: D.answers[pick.toLowerCase()][c.path][1] })) }
   }
-  root.Pretend = { Computer, compare, repair, Notebook, report, clean }
+  root.Pretend = { Computer, compare, repair, Notebook, notable, other, clean }
   if (!root.document) return
 
   // --- the front desk's four addresses, answered here instead of by a server ---
@@ -112,15 +107,19 @@
   const go = phase => { v.phase = phase; v.t = now() }
   function start(line) {
     line = clean(line); if (!line || line.includes('____')) return reply({ error: 'Finish his sentence first.' }, false)
-    v = { line, events: [], voicemail: 1 + Math.floor(Math.random() * 5) }; go('waiting'); return reply({ ok: true })
+    v = { line, events: [], pressed: [], arrived: false }; go('waiting'); return reply({ ok: true })
   }
   function move() {                                        // called whenever the page asks how things are going
     const t = now() - v.t
     if (v.phase === 'waiting' && t > 1.2) { const b = new Notebook(D, [...D.rounds, ...mine]); notes = b.files(); pc = new Computer(D); Object.assign(pc.files, notes); pc.line(v.line); go('playing') }
-    if (v.phase === 'playing' && (t > D.play || v.enough)) {
-      go('repairing'); v.r = repair(D, pc, v.line, notes); v.todo = v.r.events.slice()
-      const b = new Notebook(D, [...D.rounds, ...mine]), lines = b.learn(v.r.items); v.after = b.files()
-      if (v.r.items.length) { mine.push(v.r.items); try { localStorage.setItem(KEPT, JSON.stringify(mine.slice(-30))) } catch {}; v.todo.push(['noted', { lines }], ['report', { text: report(D, Date.now() / 1000, D.steps.fixed, v.r.changes, lines), filed: false }]) }
+    const own = () => { if (!v.pressed.includes('penguins') && !v.arrived) { pc.letIn(); v.arrived = true } }          // nobody pressed their button, so they let themselves in
+    if (v.phase === 'playing' && t > D.arrive) own()
+    if (v.phase === 'playing' && (t > D.play || v.enough || now() - v.out > 2)) {
+      const some = [1, 2, 3, 4, ...(v.pressed.includes('won') ? [5, 5] : [])]; v.voicemail = some[Math.floor(Math.random() * some.length)]
+      own(); go('repairing'); v.r = repair(D, pc, v.line, notes); v.todo = v.r.events.slice()
+      const alone = !v.pressed.includes('penguins'), items = notable(v.r.changes, alone); Object.assign(v.todo.find(e => e[0] === 'found')[1], { pressed: v.pressed.length, own: alone })
+      const b = new Notebook(D, [...D.rounds, ...mine]), lines = b.learn(items); v.after = b.files()
+      if (items.length) { mine.push(items); try { localStorage.setItem(KEPT, JSON.stringify(mine.slice(-30))) } catch {}; v.todo.push(['noted', { lines }]) }
     }
     if (v.phase === 'repairing') {
       while (v.todo.length && now() - v.t > D.steps[v.todo[0][0]]) {
@@ -134,14 +133,14 @@
   function me() {
     if (!v) return reply({ phase: 'over' })
     move(); const o = { phase: v.phase, line: v.line, events: v.events }
-    if (v.phase === 'waiting') Object.assign(o, { ahead: 0, ready: true }); if (v.phase === 'playing') o.left = Math.max(0, Math.round(D.play - (now() - v.t))); if (v.phase === 'repairing' || v.phase === 'done') o.voicemail = v.voicemail
+    if (v.phase === 'waiting') Object.assign(o, { ahead: 0, ready: true }); if (v.phase === 'playing') Object.assign(o, { left: Math.max(0, Math.round(D.play - (now() - v.t))), arrived: v.arrived }); if (v.phase === 'repairing' || v.phase === 'done') o.voicemail = v.voicemail
     return reply(o)
   }
-  root.fetch = (u, o) => u === 'me' ? me() : u === 'start' ? start(JSON.parse(o.body).line) : (v && (v.enough = true), reply({ ok: true }))
+  root.fetch = (u, o) => u === 'me' ? me() : u === 'start' ? start(JSON.parse(o.body).line) : u === 'other' ? reply(other(D, v.line, v.r.changes)) : (v && (v.enough = true), reply({ ok: true }))
   root.pretendDad = (u, o) => {
     if (!pc) return Promise.reject(new Error('no computer yet'))
     if (u === 'state') return pc.on ? reply(pc.state()) : Promise.reject(new Error('unplugged'))
     if (v.phase !== 'playing' || !pc.on) return reply({ error: 'Time is up.' }, false)
-    pc.press(u.slice(3)); return reply({ ok: true })
+    pc.press(u.slice(3)); v.pressed.push(u.slice(3)); if (!pc.on) v.out = now(); return reply({ ok: true })
   }
 })(globalThis)

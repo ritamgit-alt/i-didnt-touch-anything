@@ -13,7 +13,9 @@ from notebook import Notebook
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DAD_HOST = "http--dads-computer--default.sprite.internal"
-PLAY, ADMIRE, GONE = 30, 60, 20                          # seconds to ruin it, to enjoy the repair, and before we call a player gone
+PLAY, ADMIRE, GONE = 30, 75, 20                          # seconds to ruin it, to enjoy the repair, and before we call a player gone
+ARRIVE, HUSH, SHOWN = 12, 7, 13                          # when the penguins let themselves in, how long the letter stays without its line, and the soonest it may come back, so the page has shown it going
+OTHER = ("those dancing penguins", "the grandkids singing")      # the other letter: one keeps the penguins, one doesn't
 LOST = 90                                                # someone waiting gets longer: browsers let a hidden tab speak once a minute
 PER_HOUR, PER_DAY, MAX_QUEUE = 3, int(os.environ.get("ROUNDS_A_DAY", 40)), 12
 SALT = secrets.token_bytes(16)                           # visitors are only counted, never recorded
@@ -25,6 +27,7 @@ class Desk:
         self.queue, self.now = collections.OrderedDict(), None
         self.starts, self.day, self.today = collections.defaultdict(list), today(), rounds_today()
         self.pressing = threading.Lock()                 # held while a button is being pressed on Dad's computer
+        self.asking = threading.Lock()                   # one question about the other letter at a time
         self.ready, self.good, self.good_id, self.since_save, self.n = False, None, None, 0, 0
         self.boot = int(time.time())
         self.book, self.notes = Notebook(h["items"] for h in history() if h.get("items") and "steps" in h), {}     # rounds from before there was a notebook have no "steps"
@@ -39,7 +42,7 @@ class Desk:
             if self.today >= PER_DAY: return None, "He has had enough visitors for one day."
             if len(self.queue) >= MAX_QUEUE: return None, "There is a long queue to be Dad."
             mine.append(t); self.today += 1; key = secrets.token_urlsafe(18)
-            self.queue[key] = {"key": key, "line": line, "phase": "waiting", "seen": t, "looked": False, "day": day, "voicemail": random.randint(1, 5), "events": [], "stop": threading.Event()}
+            self.queue[key] = {"key": key, "line": line, "phase": "waiting", "seen": t, "looked": False, "day": day, "voicemail": 1, "pressed": [], "arrived": False, "open": [], "other": None, "events": [], "stop": threading.Event()}
             return key, None
 
     def look(self, key):
@@ -47,8 +50,8 @@ class Desk:
             v = self.now if self.now and self.now["key"] == key else self.queue.get(key)
             if not v: return {"phase": "over"}
             v["seen"], v["looked"] = time.time(), True; out = {k: v[k] for k in ("phase", "line", "events")}
-            if v["phase"] == "waiting": out["ahead"] = 0 if v is self.now else list(self.queue).index(key) + bool(self.now); out["ready"] = self.ready
-            if v["phase"] == "playing": out["left"] = max(0, round(v["until"] - time.time()))
+            if v["phase"] == "waiting": out["ahead"] = 0 if v is self.now else list(self.queue).index(key) + bool(self.now); out["ready"] = self.ready; out["replay"] = has_replay()
+            if v["phase"] == "playing": out["left"] = max(0, round(v["until"] - time.time())); out["arrived"] = v["arrived"]
             if v["phase"] in ("repairing", "done"): out["voicemail"] = v["voicemail"]
             return out
 
@@ -56,6 +59,21 @@ class Desk:
     def owns(self, key): v = self.now; return bool(v and v["key"] == key)
     def enough(self, key):
         if self.owns(key) and self.now["phase"] in ("playing", "done"): self.now["stop"].set()
+
+    def unplugged(self, v):
+        """Nothing more to ruin on a blank screen, so the round ends early."""
+        if self.now is v and v["phase"] == "playing": v["stop"].set()
+
+    def other(self, key):
+        """Same mess, different letter: what the AI would have done with somebody else's sentence. Touches no computer."""
+        with self.asking:
+            v = self.now
+            if not v or v["key"] != key or v["phase"] != "done" or not v["open"]: return None
+            if not v["other"]:
+                line = other_line(v["line"], v["open"]); answers, model = sorter.sort(v["open"], r.GOOD_FILES[r.LETTER].decode().replace("______", line))
+                if answers is None: return None
+                v["other"] = {"yours": v["line"], "line": line, "model": model, "rows": [{"path": c["path"], "yours": c["verdict"], "theirs": a, "why": why} for c, (a, why) in zip(v["open"], answers)]}
+            return v["other"]
 
     # --- the computer ---
     def fresh(self):
@@ -76,7 +94,7 @@ class Desk:
         """Stick the notebook's advice on Dad's screen. Real files, so a restore wipes them and they are put back each time."""
         new = self.book.files(); r.write(s.DAD, new, [p for p in self.notes if p not in new]); self.notes = new
 
-    def ready_again(self): self.tidy(); self.put_notes()
+    def ready_again(self): self.tidy(); self.book.quiet = box.taken_down(); self.put_notes()
 
     def until_done(self, job):
         """Nobody gets Dad's computer until this has worked."""
@@ -107,25 +125,35 @@ class Desk:
         def wait(seconds):
             end = time.time() + seconds
             while time.time() < end and not v["stop"].is_set() and time.time() - v["seen"] < GONE: time.sleep(0.1)
-            v["stop"].clear()
+            early = v["stop"].is_set(); v["stop"].clear(); return early
+        def penguins():
+            """Nobody pressed their button, so they let themselves in. Every round then has something only his letter can settle."""
+            if "penguins" in v["pressed"] or v["arrived"]: return
+            try: s.run(s.DAD, d.LET_IN); v["arrived"] = True
+            except Exception: traceback.print_exc()
         s.run(s.DAD, d.PRESS, json.dumps([["/line", {"line": v["line"]}]]))
         with self.lock: v["until"] = time.time() + PLAY; v["phase"] = "playing"
-        wait(PLAY)
-        with self.lock: v["phase"] = "repairing"
+        if not wait(min(ARRIVE, PLAY)): penguins(); wait(v["until"] - time.time())
+        with self.lock: v["voicemail"] = voicemail(v["pressed"]); v["phase"] = "repairing"
         with self.pressing: pass                                         # let a last-second press finish first
-        t0 = time.time(); self.n += 1; note = {"round": self.n, "steps": {}}; changes = []
+        penguins(); own = "penguins" not in v["pressed"] and v["arrived"]
+        t0 = time.time(); self.n += 1; note = {"round": self.n, "steps": {}, "pressed": len(v["pressed"])}; changes = []; hush = 0
         def tell(step, info): v["events"].append({"step": step, **info}); note["steps"][step] = round(time.time() - t0, 1)
         try:
             for step, info in r.repair(self.good, self.good_id, f"r-{self.boot}-{self.n}", sorter.sort, self.notes):
-                if step == "sorted": changes = info["changes"]; note.update(model=info["model"], items=[[c["path"].split("/")[-1], c["verdict"]] for c in info["changes"] if not c["path"].startswith("Documents/Letter")])
+                if step == "found": info.update(pressed=len(v["pressed"]), own=own)
+                if step == "sorted":
+                    changes = info["changes"]; note.update(model=info["model"], items=notable(changes, own))
+                    if info["model"]: v["open"] = [c for c in changes if c["by"] != "rule"]
+                if step == "fixed": info["seconds"] = round(time.time() - t0 - hush, 1)
                 tell(step, info)
-                if step == "restored": time.sleep(4.5)                    # the letter is there, the line is not
+                if step == "restored": hush = max(HUSH, SHOWN + note["steps"]["copied"] - (time.time() - t0)); time.sleep(hush)      # the letter is there, the line is not
         except Exception as e:
             traceback.print_exc(); note["failed"] = str(e)[:200]
             try: s.restore(s.DAD, self.good_id); r.wait_for_desktop(s.DAD); s.run(s.DAD, d.PRESS, json.dumps([["/line", {"line": v["line"]}]])); back = True
             except Exception: traceback.print_exc(); back = False
             tell("broken", {"put_back": back})
-        note["seconds"] = round(time.time() - t0, 1)
+        note["seconds"] = round(time.time() - t0 - hush, 1)                 # the pause is for the visitor, so it isn't counted as work
         if note.get("items"): self.remember(t0, note, changes, tell)
         print("round", json.dumps(note), flush=True)
         with open(os.path.join(HERE, "history.jsonl"), "a") as f: f.write(json.dumps({"at": int(t0), **note}) + "\n")
@@ -136,14 +164,31 @@ class Desk:
         """After the repair: the notebook, the notes on the screen and the family's report. None of it can spoil a repair."""
         lines = self.book.learn(note["items"])
         if "failed" in note: return
-        try: self.put_notes(); tell("noted", {"lines": lines})
+        try: self.book.quiet = box.taken_down(); self.put_notes(); tell("noted", {"lines": lines})
         except Exception: traceback.print_exc()
         try:
-            name, text = box.report(at, note["seconds"], changes, lines); note["box"] = box.file(name, text, self.book.text())
-            tell("report", {"text": text, "filed": note["box"], "name": name})
+            name, text = box.report(at, note["seconds"], changes, lines); note["box"] = box.file(name, text, self.book)
+            if note["box"]: tell("report", {"text": text, "name": name})
         except Exception: traceback.print_exc()
 
 
+def voicemail(pressed):
+    """One of five, and only one that fits what happened. The penguins always get in, so theirs always fits."""
+    return random.choice([1, 2, 3, 4] + [5] * 2 * ("won" in pressed))
+
+
+def notable(changes, own):
+    """What the notebook may learn from a round. Penguins that let themselves in are not Dad's doing."""
+    return [[c["path"].split("/")[-1], c["verdict"]] for c in changes if "Letter to Joan" not in c["path"] and not (own and "Dancing Penguins" in c["path"] and c["verdict"] != "dad")]
+
+
+def other_line(line, open_):
+    """The sentence most likely to change the answer: about penguins if they went, about something else if they stayed."""
+    stayed = any("Dancing Penguins" in c["path"] and c["verdict"] in ("dad", "not sure") for c in open_); pick = OTHER[1 if stayed else 0]
+    return pick if pick.lower() != line.lower() else OTHER[0 if stayed else 1]
+
+
+def has_replay(): return os.path.exists(os.path.join(HERE, "replay", "index.html"))
 def today(): return time.strftime("%Y-%m-%d", time.gmtime())
 
 
@@ -181,8 +226,8 @@ class Page(BaseHTTPRequestHandler):
         c = http.client.HTTPConnection(DAD_HOST, timeout=timeout)
         try:
             c.request(method, path); a = c.getresponse(); body = a.read()
-            self.answer(a.status, body, a.getheader("content-type") or "application/octet-stream")
-        except OSError: self.answer(502, {"error": "The computer does not answer."})
+            self.answer(a.status, body, a.getheader("content-type") or "application/octet-stream"); return a.status
+        except OSError: self.answer(502, {"error": "The computer does not answer."}); return 502
         finally: c.close()
 
     def do_GET(self):
@@ -209,14 +254,16 @@ class Page(BaseHTTPRequestHandler):
             ip = self.headers.get("fly-client-ip")       # without it everyone would look like one person, so only the daily limit counts
             who = hashlib.sha256(SALT + ip.encode()).hexdigest() if ip else None
             key, no = desk.join(line, who)
-            return self.answer(200, {"ok": True}, cookie=key) if key else self.answer(429, {"error": no, **({"replay": "replay/"} if os.path.exists(os.path.join(HERE, "replay", "index.html")) else {})})
+            return self.answer(200, {"ok": True}, cookie=key) if key else self.answer(429, {"error": no, **({"replay": "replay/"} if has_replay() else {})})
+        if self.path == "/other": got = desk.other(self.key()); return self.answer(200, got) if got else self.answer(409, {"error": "The AI is having a lie down, so I can't say."})
         if self.path == "/enough": desk.enough(self.key()); return self.answer(200, {"ok": True}, cookie="" if body == b"leave" else None)
         if self.path.startswith("/dad/do/"):
             if desk.owns(self.key()):
                 with desk.pressing:
                     if desk.playing(self.key()):
-                        self.dad("POST", self.path[4:], 20)
-                        if self.path.endswith("/unplug"): time.sleep(0.6)       # the plug comes out 0.4 seconds after the answer
+                        v = desk.now
+                        if self.dad("POST", self.path[4:], 20) == 200: v["pressed"].append(self.path[8:])
+                        if self.path.endswith("/unplug"): time.sleep(0.6); threading.Timer(2, desk.unplugged, [v]).start()       # the plug comes out 0.4 seconds after the answer
                         return
             return self.answer(409, {"error": "Time is up."})
         self.answer(404, {"error": "Nothing here."})

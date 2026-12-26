@@ -3,7 +3,7 @@
 The real repair runs here on two folders instead of two machines. Only the machines are pretend: every rule is the real one.
 """
 import base64, contextlib, io, json, os, random, shutil, subprocess, sys, tempfile, time
-import build_replay as B, box, desktop as t, notebook, repair as r, dad_side as d
+import build_replay as B, desk, desktop as t, notebook, repair as r, dad_side as d
 N, SEED = int(sys.argv[1]) if len(sys.argv) > 1 else 200, int(sys.argv[2]) if len(sys.argv) > 2 else 1
 top = tempfile.mkdtemp(); homes = {n: f"{top}/{n}" for n in (r.s.DAD, r.s.PRACTICE)}; saves = f"{top}/saves"; on = [True]
 os.makedirs(homes[r.s.DAD])
@@ -34,16 +34,17 @@ for i in range(N):
         if b == "unplug": on[0] = False
         else: t.BUTTONS[b]()
     if i % 7 == 3: shutil.rmtree(t.at("Notes"), ignore_errors=True)            # the notes fell off: the repair must cope
+    if "penguins" not in press: t.penguins()
     before = t.state(); said = D["answers"].get(t.clean(line).lower())
     def sort(ch, letter): return ([], None) if not ch else ([tuple(said[c["path"]]) for c in ch], D["model"]) if said else (None, "")
     ev = [[k, v] for k, v in r.repair(good, "good", "r", sort, notes)]
-    ch = next(v for k, v in ev if k == "sorted")["changes"]; items = [[c["path"].split("/")[-1], c["verdict"]] for c in ch if not c["path"].startswith("Documents/Letter")]
-    said_ = book.learn(items); rep = box.report(1798285052, 12.1, ch, said_)[1]; use(homes[r.s.DAD])
-    cases.append({"line": line, "press": press, "fresh": i % 50 == 0, "fell": i % 7 == 3}); real.append({"before": before, "after": t.state(), "events": ev, "lines": said_, "notes": {k: v.decode() for k, v in book.files().items()}, "report": rep})
+    ch = next(v for k, v in ev if k == "sorted")["changes"]; own = "penguins" not in press; items = desk.notable(ch, own)
+    said_ = book.learn(items); use(homes[r.s.DAD])
+    cases.append({"line": line, "press": press, "fresh": i % 50 == 0, "fell": i % 7 == 3}); real.append({"before": before, "after": t.state(), "events": ev, "lines": said_, "notes": {k: v.decode() for k, v in book.files().items()}, "other": desk.other_line(t.clean(line), [c for c in ch if c["by"] != "rule"]) if said else ""})
 js = f"""require({json.dumps(os.path.join(B.HERE, 'pretend.js'))}); const {{D, cases}} = JSON.parse(require('fs').readFileSync(0)), P = globalThis.Pretend; let book, out = []
-for (const c of cases) {{ if (c.fresh) book = new P.Notebook(D, []); const pc = new P.Computer(D), notes = book.files(); Object.assign(pc.files, notes); const line = P.clean(c.line); pc.line(line); for (const b of c.press) pc.press(b); if (c.fell) for (const p in notes) delete pc.files[p]
- const before = pc.state(), r = P.repair(D, pc, line, notes), lines = book.learn(r.items), rep = P.report(D, 1798285052, 12.1, r.changes, lines); pc.files = r.fixed
- out.push({{before, after: pc.state(), events: r.events, lines, notes: book.files(), report: rep}}) }}
+for (const c of cases) {{ if (c.fresh) book = new P.Notebook(D, []); const pc = new P.Computer(D), notes = book.files(); Object.assign(pc.files, notes); const line = P.clean(c.line); pc.line(line); for (const b of c.press) pc.press(b); const own = !c.press.includes('penguins'); if (own) pc.letIn(); if (c.fell) for (const p in notes) delete pc.files[p]
+ const before = pc.state(), r = P.repair(D, pc, line, notes), lines = book.learn(P.notable(r.changes, own)), o = P.other(D, line, r.changes); pc.files = r.fixed
+ out.push({{before, after: pc.state(), events: r.events, lines, notes: book.files(), other: o.recorded ? '' : o.line}}) }}
 console.log(JSON.stringify(out))"""
 got = json.loads(subprocess.run(["node", "-e", js], input=json.dumps({"D": D, "cases": cases}), capture_output=True, text=True, check=True).stdout)
 def tidy(x):

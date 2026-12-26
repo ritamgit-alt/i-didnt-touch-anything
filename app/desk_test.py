@@ -47,7 +47,7 @@ with contextlib.redirect_stderr(err):
     fail.add("save"); D.since_save = 39; D.tidy(); ok("a failed good save keeps the old one", D.good_id == old and D.good == {"file": old})
     fail.clear(); D.tidy(); ok("and the next one is used", D.good_id != old)
     fail.add("destroy"); naps.clear(); D.until_done(D.tidy); ok("nobody gets in until tidying works", len(naps) == 6 and D.ready and naps[:3] == [5, 20, 60])
-    v = {"key": "k", "line": "tea", "phase": "waiting", "seen": time.time(), "looked": True, "day": "", "voicemail": 2, "events": [], "stop": threading.Event()}
+    v = {"key": "k", "line": "tea", "phase": "waiting", "seen": time.time(), "looked": True, "day": "", "voicemail": 2, "pressed": [], "arrived": False, "open": [], "other": None, "events": [], "stop": threading.Event()}
     seen = []
     def round_(x): raise m.s.SpriteError("no start")
     D.round, D.now = round_, None; D.queue["k"] = v; D.ready_again = None
@@ -61,9 +61,9 @@ with contextlib.redirect_stderr(err):
 m.time = time
 
 # Over the network, with a slow button.
-D = m.desk; D.now = {"key": "me", "line": "tea", "phase": "playing", "until": time.time() + 0.5, "seen": time.time(), "looked": True, "voicemail": 1, "events": [], "stop": threading.Event()}
+D = m.desk; D.now = {"key": "me", "line": "tea", "phase": "playing", "until": time.time() + 0.5, "seen": time.time(), "looked": True, "voicemail": 1, "pressed": [], "arrived": False, "open": [], "other": None, "events": [], "stop": threading.Event()}
 done = []
-def slow(self, method, path, timeout=6): real_sleep(0.8); done.append(time.time()); self.answer(200, {"ok": True})
+def slow(self, method, path, timeout=6): real_sleep(0.8); done.append(time.time()); self.answer(200, {"ok": True}); return 200
 m.Page.dad = slow; srv = ThreadingHTTPServer(("127.0.0.1", 0), m.Page); threading.Thread(target=srv.serve_forever, daemon=True).start()
 def call(path, body=b"", cookie="dad=me"):
     try:
@@ -82,6 +82,18 @@ D.today = m.PER_DAY
 said = {}
 try: urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{srv.server_port}/start", b'{"line":"x"}'), timeout=5)
 except urllib.error.HTTPError as e: said = json.load(e)
+ok("only real presses are counted", D.now["pressed"] == ["drag"])
+P, S = ({"path": f"Programs/{n}.json", "what": "new", "by": "qwen", "verdict": x} for n, x in (("Dancing Penguins", "junk"), ("Shopping Buddy", "dad")))
+ok("penguins that let themselves in are not held against him", m.notable([P, S], True) == [["Shopping Buddy.json", "dad"]] and len(m.notable([P, S], False)) == 2 and len(m.notable([{**P, "verdict": "dad"}], True)) == 1)
+ok("the voicemail fits what happened", {m.voicemail([]) for _ in range(300)} == {1, 2, 3, 4} and 5 in {m.voicemail(["won"]) for _ in range(300)})
+ok("the other letter is never the same one", [m.other_line(l, [{**P, "verdict": x}]) for l, x in (("tea", "junk"), ("tea", "dad"), ("Those dancing penguins", "junk"), ("the grandkids singing", "dad"))] == ["those dancing penguins", "the grandkids singing", "the grandkids singing", "those dancing penguins"])
+D.now["phase"] = "playing"; ok("no second letter before the repair is done", call("/other")[0] == 409)
+D.now.update(phase="done", open=[P, S]); m.r.GOOD_FILES[m.r.LETTER] = b"was ______."; heard = []
+def two(ch, letter): heard.append(letter); real_sleep(0.05); return [("dad", "Likes them."), ("junk", "No.")], "qwen"
+m.sorter.sort = two; ts = [threading.Thread(target=call, args=("/other",)) for _ in range(5)]; [x.start() for x in ts]; [x.join() for x in ts]
+ok("the AI is asked once, however often the button is pressed", heard == ["was those dancing penguins."] and D.now["other"]["rows"][0] == {"path": P["path"], "yours": "junk", "theirs": "dad", "why": "Likes them."})
+ok("strangers can't ask", call("/other", cookie="dad=x")[0] == 409)
+D.now.update(phase="playing"); D.now["stop"].clear(); D.unplugged(D.now); early = D.now["stop"].is_set(); D.now["stop"].clear(); D.now["phase"] = "done"; D.unplugged(D.now); ok("unplugging ends the round, but not the look at the repair", early and not D.now["stop"].is_set())
 ok("a full day offers the replay", said.get("replay") == "replay/" and "enough visitors" in said["error"])
 ok("only leaving clears the cookie", call("/enough")[1] is None and "Max-Age=0" in call("/enough", b"leave")[1])
 print("all passed" if not bad else f"{bad} FAILED"); sys.exit(bool(bad))

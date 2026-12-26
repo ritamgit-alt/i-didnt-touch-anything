@@ -33,7 +33,7 @@ for i in range(1, N + 1):
         assert f"Christmas was {line}." in st["letter"], "line is not on screen"
         extra = {p for p in end if end[p] != good.get(p)} - {r.LETTER}
         want = set().union(*(KEPT.get(b, set()) for b in press)); versions = {p for p in extra if p.startswith("Documents/Other versions/")}
-        assert extra - versions == want and len(versions) == (12 if "again" in press else 0), f"left over: {sorted(extra - versions ^ want)}, versions {len(versions)}"
+        assert extra - versions == want and len(versions) == (4 if "again" in press else 0), f"left over: {sorted(extra - versions ^ want)}, versions {len(versions)}"
         assert not set(good) - set(end), "something of Dad's is missing"
         assert done["copied"]["desktop_was_answering"] == ("unplug" not in press)
         times.append(took); ok += took < 45

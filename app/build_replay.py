@@ -5,11 +5,9 @@ and, if there is one, history.jsonl for the notebook so far and the usual timing
 """
 import json, os, shutil, statistics, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); os.environ["DAD_ROOT"] = os.path.join(tempfile.mkdtemp(), "Dad")
-import art, box, desk, desktop as t, notebook, repair as r
+import art, desk, desktop as t, notebook, repair as r
 
-STEPS = {"copied": 2.1, "found": 4.2, "sorted": 4.6, "practised": 4.7, "restored": 7.3, "fixed": 12.1, "noted": 12.2, "report": 12.3}     # measured on 26 December
-
-QUIET = {"Biscuit's new picture on the computer", "letters big enough to read"}      # the AI wasn't sure either time, so they show nothing new: not offered, but answered if typed
+STEPS = {"copied": 2.1, "found": 4.2, "sorted": 4.6, "practised": 4.7, "restored": 7.3, "fixed": 15.2, "noted": 15.3}     # measured on 26 December, with the pause since made longer
 
 
 def files():
@@ -27,7 +25,7 @@ def table():
     for b in t.BUTTONS:
         if b in ("tidy", "faster", "drag", "again", "unplug"): continue          # these move things that are there, so pretend.js does them
         t.seed(); t.BUTTONS[b](); now = files(); effects[b] = {p: f for p, f in now.items() if seed.get(p) != f}; assert not set(seed) - set(now)
-    t.seed(); t.again(); assert len(t.names("Documents")) == 13; copies = [p for p in files() if p.startswith("Documents/Letter to Joan ")]
+    t.seed(); t.again(); assert len(t.names("Documents")) == 5; copies = [p for p in files() if p.startswith("Documents/Letter to Joan ")]
     for p in [r.LETTER, r.STRAY, *copies, *(p for e in effects.values() for p in e)]:
         known = r.rule({"path": p, "what": "new"}, b"")
         if known: rules[p] = known
@@ -37,13 +35,13 @@ def table():
 
 def data(rounds=(), steps=STEPS):
     said = json.load(open(os.path.join(HERE, "answers.json")))
-    return {**table(), "answers": {k.lower(): v for k, v in said["answers"].items()}, "lines": [l for l in said["answers"] if l not in QUIET], "model": said["model"], "recorded": said["recorded"],
-            "about": notebook.ABOUT, "after": notebook.AFTER, "most": notebook.MOST, "safe": box.SAFE, "play": desk.PLAY, "steps": steps, "rounds": list(rounds)}
+    return {**table(), "answers": {k.lower(): v for k, v in said["answers"].items()}, "lines": list(said["answers"]), "model": said["model"], "recorded": said["recorded"],
+            "about": notebook.ABOUT, "after": notebook.AFTER, "most": notebook.MOST, "play": desk.PLAY, "arrive": desk.ARRIVE, "other": desk.OTHER, "steps": steps, "rounds": list(rounds)}
 
 
 def build(out):
     past = [h for h in desk.history() if h.get("items") and "steps" in h]
-    good = [h["steps"] for h in past if "report" in h["steps"]]
+    good = [h["steps"] for h in past if "pressed" in h and "noted" in h["steps"]]         # older rounds had a shorter pause
     steps = {k: round(statistics.median(g[k] for g in good), 1) for k in STEPS} if len(good) > 4 else STEPS
     D = data([[i for i in h["items"] if i[0] in notebook.ABOUT] for h in past], steps)
     shutil.rmtree(out, ignore_errors=True); os.makedirs(out + "/dad/Pictures"); os.makedirs(out + "/audio")
