@@ -7,6 +7,7 @@ import json, mimetypes, os, shutil, subprocess, sys, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote
 import art
+from line import clean
 
 HERE, ROOT = os.path.dirname(os.path.abspath(__file__)), os.environ.get("DAD_ROOT", "/home/sprite/Dad")
 LETTER, STRAY, GAP = "Documents/Letter to Joan.txt", "Toolbars/Temp/Letter to Joan.txt", "______"
@@ -86,8 +87,8 @@ BUTTONS = {f.__name__: f for f in (shopping, weather, penguins, won, niceman, sc
 
 
 def finish_letter(line):
-    line = " ".join("".join(c if c.isprintable() else " " for c in line).split())[:120].rstrip(".")
-    p = letter_path(); text = open(at(p), encoding="utf-8").read()
+    line = clean(line); p = letter_path(); text = open(at(p), encoding="utf-8").read()
+    if line and f"Christmas was {line}." in text: return True          # asked twice, already done
     if not line or GAP not in text: return False
     put(p, text.replace(GAP, line)); return True
 

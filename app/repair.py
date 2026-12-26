@@ -137,5 +137,5 @@ GOOD_FILES = {}
 
 def good_save(save_id):
     """Fresh, tidy computer. The front desk keeps its own copy of every file and its fingerprint."""
-    good = s.run(s.DAD, d.LIST); s.save(s.DAD, save_id)
-    GOOD_FILES.clear(); GOOD_FILES.update(read(s.DAD, *good)); return good
+    good = s.run(s.DAD, d.LIST); files = read(s.DAD, *good); s.save(s.DAD, save_id)
+    GOOD_FILES.clear(); GOOD_FILES.update(files); return good

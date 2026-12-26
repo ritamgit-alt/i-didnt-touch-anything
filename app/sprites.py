@@ -9,7 +9,7 @@ DAD, PRACTICE, SOCKET = "dads-computer", "practice", "/.sprite/api.sock"
 
 
 class SpriteError(Exception):
-    pass
+    status = None
 
 
 class _Conn(http.client.HTTPConnection):
@@ -40,7 +40,8 @@ def control(name, action, body, tries=4):
             print(f"  retry {action} {name}: {r.status} {text[:160]}", flush=True)
             time.sleep(1.5 * (n + 1))
             continue
-        raise SpriteError(f"{action} {name}: {r.status} {text[:300]}")
+        e = SpriteError(f"{action} {name}: {r.status} {text[:300]}"); e.status = r.status
+        raise e
 
 
 def save(name, save_id):
@@ -56,8 +57,11 @@ def fork_to_practice(save_id):
 
 
 def destroy_practice():
+    """Afterwards there is no practice copy. Anything but "there wasn't one" is an error: a leftover would spoil the next repair."""
     # The grant covers every machine labelled `dad`, Dad's own included, so the name is fixed here.
-    control(PRACTICE, "destroy", {})
+    try: control(PRACTICE, "destroy", {})
+    except SpriteError as e:
+        if e.status != 404: raise
 
 
 PIECE = 8000  # the platform refuses any single argument over 8,192 bytes

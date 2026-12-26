@@ -77,7 +77,8 @@ const nap = ms => new Promise(r => setTimeout(r, ms))
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches
 let line = '', phase = '', told = 0, telling = false, last = null, sound = new Audio(), count = 0
 const tell = (...x) => { $('notes').append(...x); $('notes').scrollTo({ top: 1e6, behavior: calm ? 'auto' : 'smooth' }) }
-const look = () => $('dad').contentWindow?.postMessage('look', location.origin)
+const dad = m => { $('dad').contentWindow?.postMessage(m, location.origin) }
+const look = () => { $('dad').contentDocument?.getElementById('letter') ? dad('look') : $('dad').src = 'dad/' }
 const play = f => { sound.src = 'audio/' + f; sound.play().catch(() => {}) }
 
 const label = p => p.split('/').pop().replace(/\.(json|txt|bin)$/, '')
@@ -117,17 +118,23 @@ async function show(e) {
     b.append(el('b', 'To the family'), `He’s fine. ${count === 1 ? 'One thing' : count + ' things'} changed. I removed ${e.removed}, kept ${e.kept}` + (e.asked ? ` and left ${e.asked} for you to ask about.` : '.') + (danger ? ' Someone was after his money or his screen, so please ring him about that.' : '') + ' I told him it was nothing he did.')
     tell(a, b)
   }
-  if (e.step === 'broken') { $('say').textContent = 'I couldn’t fix all of it.'; tell(el('p', 'Something went wrong in the repair, so I put his computer back to its last good day. His letter is safe.', 'said')) }
+  if (e.step === 'broken') {
+    $('say').textContent = 'I couldn’t fix all of it.'
+    if (e.put_back) { look(); tell(el('p', 'Something went wrong in the repair, so I put his computer back to its last good day. His letter is safe.', 'said')) }
+    else tell(el('p', 'Something went wrong, and his computer isn’t right yet. I’ll keep trying. This is what he wrote:', 'said'), el('p', 'The best thing about this Christmas was ' + line + '.', 'moment'))
+  }
 }
 
 function screen(p) {
   phase = p
   $('door').hidden = p !== 'door' && p !== 'waiting'; $('round').hidden = !$('door').hidden; $('form').hidden = p !== 'door'; $('wait').hidden = p !== 'waiting'
+  document.title = p === 'playing' ? 'Your turn to be Dad' : p === 'waiting' ? 'Waiting to be Dad' : 'I didn’t touch anything'
   if (p === 'playing') { $('say').textContent = 'He’s only going to have a quick look.'; $('dad').src = 'dad/' }
-  if (p === 'repairing') { $('left').textContent = ''; $('enough').hidden = true; $('say').textContent = 'One new voicemail.'; $('room').classList.add('fixing'); $('notes').hidden = false }
+  if (p === 'repairing') { $('left').textContent = ''; $('enough').hidden = true; $('say').textContent = 'One new voicemail.'; $('room').classList.add('fixing'); $('notes').hidden = false; dad('lock') }
 }
 async function tick() {
   let m; try { m = await (await fetch('me', { cache: 'no-store' })).json() } catch { return setTimeout(tick, 1500) }
+  if (m.line) line = m.line
   if (m.phase === 'waiting') { if (phase !== 'waiting') screen('waiting'); $('ahead').textContent = !m.ready ? 'His computer is warming up. Less than a minute.' : m.ahead ? (m.ahead === 1 ? '1 person is' : m.ahead + ' people are') + ' ahead of you. About a minute each.' : 'He’s just sitting down.' }
   if (m.phase === 'playing') { if (phase !== 'playing') screen('playing'); $('left').textContent = m.left }
   if (m.phase === 'repairing' || m.phase === 'done') {
@@ -135,19 +142,21 @@ async function tick() {
     if (!telling && told < m.events.length) { telling = true; (async () => { while (told < m.events.length) await show(m.events[told++]); telling = false })() }
     else if (!telling && m.phase === 'done') end()
   }
-  if (m.phase === 'over') { if (phase === 'waiting') { screen('door'); $('no').textContent = 'We lost your place. Try again.' } else if (phase === 'playing') again(); else if (!telling) end(); return }
+  if (m.phase === 'over') { if (phase === '') { $('no').textContent = 'Your browser is blocking cookies. The game needs one to know when it’s your turn.'; $('go').disabled = false } else if (phase === 'waiting') { screen('door'); $('go').disabled = false; $('no').textContent = 'We lost your place. Try again.' } else if (phase === 'playing') again(); else if (!telling) end(); return }
   setTimeout(tick, 500)
 }
 let ended = false
 function end() { if (ended) return; ended = true; const b = el('button', 'Be Dad again'); b.onclick = again; tell(b) }
-async function again() { try { await fetch('enough', { method: 'POST' }) } catch {} location.reload() }
+async function again() { try { await fetch('enough', { method: 'POST', body: 'leave' }) } catch {} location.reload() }
 
 $('form').onsubmit = async e => {
-  e.preventDefault(); $('no').textContent = ''; $('go').disabled = true; line = $('line').value.trim().replace(/\s+/g, ' ').replace(/\.+$/, '')
+  e.preventDefault(); $('no').textContent = ''; $('go').disabled = true; phase = ''; line = $('line').value
   sound.src = 'audio/fixed.mp3'; sound.muted = true; sound.play().then(() => { sound.pause(); sound.muted = false }).catch(() => { sound.muted = false })
   try { const r = await fetch('start', { method: 'POST', body: JSON.stringify({ line }) }), j = await r.json(); if (!r.ok) throw Error(j.error); tick() } catch (x) { $('no').textContent = x.message; $('go').disabled = false }
 }
 $('enough').onclick = () => fetch('enough', { method: 'POST' })
+$('dad').onload = () => { if (phase === 'repairing') dad('lock') }
+fetch('me', { cache: 'no-store' }).then(r => r.json()).then(m => { if (m.phase !== 'over' && !$('go').disabled) tick() }).catch(() => {})     // refreshed: carry on with the same turn
 </script>
 </body>
 </html>

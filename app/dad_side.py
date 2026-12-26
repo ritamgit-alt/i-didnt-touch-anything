@@ -27,7 +27,7 @@ def safe(p):
     assert q.startswith(root + os.sep), p
     return q
 for p in plan.get("remove", []):
-    os.remove(safe(p))
+    if os.path.exists(safe(p)): os.remove(safe(p))      # a retry may find it already gone
 for p, b in plan.get("write", {}).items():
     q = safe(p); os.makedirs(os.path.dirname(q), exist_ok=True)
     with open(q, "wb") as f: f.write(base64.b64decode(b))
@@ -37,6 +37,7 @@ os.sync(); print(json.dumps("ok"))
 SEED = r'''
 import json, subprocess, sys
 subprocess.run([sys.executable, "/home/sprite/app/desktop.py", "seed"], check=True)
+subprocess.run(["/.sprite/bin/sprite-env", "services", "start", "http"], capture_output=True, timeout=20)   # it may have been unplugged
 import os; os.sync(); print(json.dumps("ok"))
 '''
 

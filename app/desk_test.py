@@ -1,0 +1,76 @@
+"""The queue, the limits and what happens when the platform fails. Runs anywhere, with a pretend computer."""
+import contextlib, io, json, os, sys, tempfile, threading, time, urllib.error, urllib.request
+import desk as m, line
+from http.server import ThreadingHTTPServer
+real_sleep = time.sleep
+bad = 0
+def ok(name, good):
+    global bad; bad += not good; print("PASS" if good else "FAIL", name)
+
+ok("joined emoji and flags stay whole", all(line.clean(x) == x for x in ("\U0001F468\u200d\U0001F469\u200d\U0001F467", "\U0001F3F4\U000E0067\U000E0062\U000E0065\U000E006E\U000E0067\U000E007F", "नमस्ते", "می\u200cخواهم")))
+ok("odd lines are cleaned", [line.clean(x) for x in ("tea .", " a\n b\t", "...", "\ud83d hi", "\u202eabc", "x" * 200)] == ["tea", "a b", "", "hi", "abc", "x" * 120])
+
+tmp = tempfile.mkdtemp(); m.HERE = tmp
+with open(tmp + "/history.jsonl", "w") as f: f.write(json.dumps({"at": time.time() - 90000}) + "\n" + (json.dumps({"at": time.time()}) + "\n") * 3)
+D = m.Desk(); ok("today's rounds survive a restart", D.today == 3)
+
+D.today = 0; a, _ = D.join("a", "A"); b, _ = D.join("b", "B"); c, _ = D.join("c", "C")
+ok("nobody plays before their page has answered", D.next_visitor() is None)
+for k in (a, b, c): D.look(k)
+D.queue[a]["seen"] -= 60; ok("a hidden tab is passed over", D.next_visitor()["key"] == b); ok("and keeps its place", a in D.queue)
+D.queue[a]["seen"] -= 60; D.queue[c]["seen"] = time.time(); ok("someone who left is skipped", D.next_visitor()["key"] == c); ok("and gives the round back", D.today == 2 and a not in D.queue)
+ok("three an hour each", [bool(D.join("x", "Z")[0]) for _ in range(4)] == [True, True, True, False])
+D.queue.clear(); ok("no address: only the daily limit", all(D.join("x", None)[0] for _ in range(6)))
+D.queue.clear(); D.today = m.PER_DAY; ok("daily limit", D.join("x", "Q")[0] is None)
+
+# A pretend computer whose platform can fail.
+fail, calls = set(), []
+def step(name):
+    def go(*a, **k):
+        calls.append(name)
+        if name in fail: raise m.s.SpriteError(name)
+    return go
+m.s.destroy_practice, m.s.restore, m.s.run = step("destroy"), step("restore"), step("run"); m.r.wait_for_desktop = step("wait")
+def good_save(i):
+    step("save")(); return {"file": i}
+m.r.good_save = good_save
+naps = []
+class T:
+    def __getattr__(self, k): return getattr(time, k)
+    def sleep(self, n):
+        naps.append(n); real_sleep(0.002)
+        if len(naps) == 6: fail.clear()
+m.time = T()
+err = io.StringIO()
+with contextlib.redirect_stderr(err):
+    D = m.Desk(); D.fresh(); old = D.good_id
+    fail.add("save"); D.since_save = 39; D.tidy(); ok("a failed good save keeps the old one", D.good_id == old and D.good == {"file": old})
+    fail.clear(); D.tidy(); ok("and the next one is used", D.good_id != old)
+    fail.add("destroy"); naps.clear(); D.until_done(D.tidy); ok("nobody gets in until tidying works", len(naps) == 6 and D.ready and naps[:3] == [5, 20, 60])
+    v = {"key": "k", "line": "tea", "phase": "waiting", "seen": time.time(), "looked": True, "day": "", "voicemail": 2, "events": [], "stop": threading.Event()}
+    seen = []
+    def round_(x): raise m.s.SpriteError("no start")
+    D.round, D.now = round_, None; D.queue["k"] = v; real_tidy = D.tidy
+    def tidy(): seen.append(D.look("k")); raise SystemExit
+    D.tidy = tidy; D.until_done = lambda job: job() if job is tidy else None
+    m.traceback.print_exc = lambda: seen.append(D.look("k"))
+    t = threading.Thread(target=lambda: contextlib.suppress(SystemExit).__enter__() or D.work(), daemon=True); t.start(); t.join(3)
+    w = {**v, "phase": "done"}; D2 = m.Desk(); D2.now = w; got = D2.look("k")
+    ok("a failed start still answers the visitor", len(seen) == 2 and got["phase"] == "done" and got["voicemail"] == 2 and got["events"][0]["step"] == "broken")
+    ok("and does not claim it was put back", v["events"] == [{"step": "broken", "put_back": False}])
+m.time = time
+
+# Over the network, with a slow button.
+D = m.desk; D.now = {"key": "me", "line": "tea", "phase": "playing", "until": time.time() + 0.5, "seen": time.time(), "looked": True, "voicemail": 1, "events": [], "stop": threading.Event()}
+done = []
+def slow(self, method, path, timeout=6): real_sleep(0.8); done.append(time.time()); self.answer(200, {"ok": True})
+m.Page.dad = slow; srv = ThreadingHTTPServer(("127.0.0.1", 0), m.Page); threading.Thread(target=srv.serve_forever, daemon=True).start()
+def call(path, body=b"", cookie="dad=me"):
+    try:
+        with urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{srv.server_port}{path}", body, {"cookie": cookie}), timeout=10) as a: return a.status, a.headers.get("set-cookie")
+    except urllib.error.HTTPError as e: return e.code, None
+t = threading.Thread(target=call, args=("/dad/do/drag",)); t.start(); real_sleep(0.3)
+with D.pressing: ok("the repair waits for a last-second press", len(done) == 1)
+t.join(); ok("late presses are refused", call("/dad/do/won")[0] == 409); ok("strangers are refused", call("/dad/do/won", cookie="dad=other")[0] == 409)
+ok("only leaving clears the cookie", call("/enough")[1] is None and "Max-Age=0" in call("/enough", b"leave")[1])
+print("all passed" if not bad else f"{bad} FAILED"); sys.exit(bool(bad))

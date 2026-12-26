@@ -33,6 +33,7 @@ main{display:grid;grid-template-columns:104px minmax(0,1.55fr) minmax(0,1fr);gap
 .ads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
 .ads button{font:700 calc(var(--text)*1.12)/1.15 Impact,"Arial Narrow",Tahoma,sans-serif;font-weight:400;letter-spacing:.02em;padding:10px;min-height:66px;border-width:4px}
 .a1{background:#ffe600;color:#c8102e}.a2{background:#1746d1;color:#fff}.a3{background:#111;color:#7dffb0}.a4{background:#c8102e;color:#ffe600}.a5{background:#0b7a3b;color:#fff}.a6{background:#fff;color:#0a0a7a}.a7{background:#ff00a8;color:#fff}.a8{background:#8a3ffc;color:#fff}
+body.locked [data-do]{pointer-events:none}
 .blink{animation:blink 1.2s steps(1) infinite}
 .counter{font:700 18px/1 "Courier New",monospace;background:#000;color:#39ff14;padding:3px 6px;letter-spacing:3px}
 .paper{margin:4px;border:2px inset #fff;background:#fff;padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere;font-family:"Comic Sans MS","Chalkboard SE","Comic Neue",cursive;font-size:calc(var(--text)*1.15);min-height:120px}
@@ -107,7 +108,7 @@ footer .grow span{border:2px inset #fff;padding:4px 7px;white-space:nowrap}
 <script>
 const $ = id => document.getElementById(id)
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e }
-const shut = new Set(); let seen = null, busy = false
+const shut = new Set(); let seen = null, busy = false, locked = false
 const file = p => p.split('/').map(encodeURIComponent).join('/')
 
 function pop(key, title, lines, bad) {
@@ -159,11 +160,15 @@ async function look() {
   try { const r = await fetch('state', { cache: 'no-store' }); if (!r.ok) throw 0; draw(await r.json()); $('dead').hidden = true } catch { $('dead').hidden = false }
 }
 document.addEventListener('click', async e => {
-  const b = e.target.closest('[data-do]'); if (!b || busy) return
+  const b = e.target.closest('[data-do]'); if (!b || busy || locked) return
   busy = true; try { await fetch('do/' + b.dataset.do, { method: 'POST' }); parent !== window && parent.postMessage({ did: b.dataset.do }, location.origin) } catch {} busy = false
   setTimeout(look, b.dataset.do === 'unplug' ? 1500 : 0)
 })
-addEventListener('message', e => { if (e.origin === location.origin && e.data === 'look') { shut.clear(); look() } })
+addEventListener('message', e => {
+  if (e.origin !== location.origin) return
+  if (e.data === 'lock') { locked = true; document.body.classList.add('locked') }
+  if (e.data === 'look') { shut.clear(); look() }
+})
 look()
 </script>
 </body>
