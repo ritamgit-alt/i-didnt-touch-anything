@@ -23,6 +23,18 @@ ok("three an hour each", [bool(D.join("x", "Z")[0]) for _ in range(4)] == [True,
 D.queue.clear(); ok("no address: only the daily limit", all(D.join("x", None)[0] for _ in range(6)))
 D.queue.clear(); D.today = m.PER_DAY; ok("daily limit", D.join("x", "Q")[0] is None)
 
+import subprocess, types; answers = []; real_run = subprocess.run; m.s.time.sleep = lambda x: None
+def platform(*a, **k): code, out, err = answers.pop(0); return types.SimpleNamespace(returncode=code, stdout=out, stderr=err)
+fine = (0, json.dumps({"exit_status": 0, "stdout": '"ok"'}), ""); own = (1, "", 'status=400 body={"error":{"code":"internal_error"}}'); ours = (1, "", 'status=400 body={"error":{"code":"bad_request"}}')
+subprocess.run = platform
+with contextlib.redirect_stdout(io.StringIO()):
+    answers[:] = [own, own, fine]; again = m.s.run("x", "1") == "ok" and not answers
+    answers[:] = [ours, fine]
+    try: m.s.run("x", "1"); final = False
+    except m.s.SpriteError: final = len(answers) == 1
+subprocess.run = real_run; m.s.time.sleep = real_sleep
+ok("the platform's own fault is tried again, ours is not", again and final)
+
 # A pretend computer whose platform can fail.
 fail, calls = set(), []
 def step(name):

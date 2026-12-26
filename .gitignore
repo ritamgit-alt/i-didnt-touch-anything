@@ -4,3 +4,4 @@ __pycache__/
 history.jsonl
 letters.json
 .env*
+box_notes.json

@@ -12,6 +12,9 @@ class SpriteError(Exception):
     status = None
 
 
+OWN_FAULT = "internal_error"      # the platform sometimes says 400 when the fault is its own, so that is worth another try
+
+
 class _Conn(http.client.HTTPConnection):
     def connect(self):
         self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
@@ -35,8 +38,8 @@ def control(name, action, body, tries=4):
         if r.status < 300:
             return text
         if timed_out and r.status in (400, 403, 409, 422) and any(w in text for w in ("exist", "taken", "in use")): return text
-        timed_out |= r.status in (502, 504)
-        if r.status in (409, 429, 502, 503, 504) and n < tries - 1:
+        timed_out |= r.status in (502, 504) or OWN_FAULT in text
+        if (r.status in (409, 429, 502, 503, 504) or OWN_FAULT in text) and n < tries - 1:
             print(f"  retry {action} {name}: {r.status} {text[:160]}", flush=True)
             time.sleep(1.5 * (n + 1))
             continue
@@ -81,6 +84,6 @@ def run(name, script, *args, tries=3):
             if out.get("truncated"): raise SpriteError(f"exec {name}: the answer was cut short")
             return json.loads(out["stdout"])
         err = p.stderr[-300:]
-        if n == tries - 1 or "status=40" in err: raise SpriteError(f"exec {name}: {err}")
+        if n == tries - 1 or ("status=40" in err and OWN_FAULT not in p.stderr): raise SpriteError(f"exec {name}: {err}")
         print(f"  retry exec {name}: {err.strip()}", flush=True)
         time.sleep(1.5 * (n + 1))
