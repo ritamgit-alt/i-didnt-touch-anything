@@ -9,6 +9,23 @@ import art, desk, desktop as t, notebook, repair as r
 
 STEPS = {"copied": 2.1, "found": 5.4, "sorted": 5.7, "practised": 5.9, "restored": 8.9, "fixed": 16.3, "noted": 16.4}     # seconds, the middle of six real rounds on 26 December
 
+# A sentence the AI never saw gets its answers for the nearest one it did see, and the page says which. First match wins.
+NEAR = [(["zoo", "real penguin", "film"], "the grandkids singing"), (["penguin"], "those dancing penguins"), (["shopping buddy", "toolbar"], "my new Shopping Buddy"),
+        (["weather bar", "cloudy", "forecast"], "always knowing if it's cloudy"), (["shop"], "going round the shops with Joan"), (["biscuit", "dog", "wallpaper"], "Biscuit's new picture on the computer"),
+        (["bigger", "big enough", "big writing", "big text", "big letters"], "letters big enough to read"), ([""], "the grandkids singing")]
+NOT = "no not never gone without rid hate hated hates stopped losing lost removed removing deleted deleting nobody nothing none".split()      # then the nearest sentence could mean the opposite
+
+
+def plain(line): return " ".join("".join(c if c.isalnum() or c in "' " else " " for c in line.lower().replace("\u2018", "'").replace("\u2019", "'")).split())
+
+
+def nearest(line, lines):
+    """(a sentence the AI has seen, whether it is the same but for its dots and capitals), or (None, False) if only the fixed list will do."""
+    t = plain(line); same = next((l for l in lines if plain(l) == t), None)
+    if same: return same, True
+    if any(w in NOT or w.endswith("n't") for w in t.split()): return None, False
+    return next(l for words, l in NEAR if any(w in t for w in words)), False
+
 
 def files():
     out = {}
@@ -35,7 +52,7 @@ def table():
 
 def data(rounds=(), steps=STEPS):
     said = json.load(open(os.path.join(HERE, "answers.json")))
-    return {**table(), "answers": {k.lower(): v for k, v in said["answers"].items()}, "lines": list(said["answers"]), "model": said["model"], "recorded": said["recorded"],
+    return {**table(), "answers": {k.lower(): v for k, v in said["answers"].items()}, "lines": list(said["answers"]), "near": NEAR, "not": NOT, "model": said["model"], "recorded": said["recorded"],
             "about": notebook.ABOUT, "after": notebook.AFTER, "most": notebook.MOST, "play": desk.PLAY, "arrive": desk.ARRIVE, "other": desk.OTHER, "steps": steps, "rounds": list(rounds)}
 
 

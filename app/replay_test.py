@@ -24,7 +24,7 @@ def fill(): t.put("Desktop/FREE MEMORY.bin", b"\0big")                     # 200
 t.BUTTONS["fill"] = fill
 
 rnd = random.Random(SEED); D = B.data(); keep = rnd.random
-lines = D["lines"] + ["l'été à Zürich 🎄", "$& $1 `x` <b>", "  tea .  "]; cases, real = [], []
+lines = D["lines"] + ["l'été à Zürich 🎄", "$& $1 `x` <b>", "  tea .  ", "My Weather Bar. I love it so much", "The grandkids singing!", "Those DANCING penguins!!", "no more penguins", "the penguins that didn't come", "a toolbar of my own", "bigger writing", "seeing real penguins at the zoo", "\u2018always knowing if it\u2019s cloudy", "\u2026?!"]; cases, real = [], []
 use(homes[r.s.DAD]); t.seed(); good = r.good_save("good"); book = notebook.Notebook()
 for i in range(N):
     press = rnd.sample(list(t.BUTTONS), rnd.choice([0, 1, 2, 4, 6, 9, 16]) if i else 16); line = rnd.choice(lines); r.s.restore(r.s.DAD, "good"); use(homes[r.s.DAD])
@@ -35,16 +35,16 @@ for i in range(N):
         else: t.BUTTONS[b]()
     if i % 7 == 3: shutil.rmtree(t.at("Notes"), ignore_errors=True)            # the notes fell off: the repair must cope
     if "penguins" not in press: t.penguins()
-    before = t.state(); said = D["answers"].get(t.clean(line).lower())
+    before = t.state(); hit, exact = B.nearest(t.clean(line), D["lines"]); said = D["answers"][hit.lower()] if hit else None
     def sort(ch, letter): return ([], None) if not ch else ([tuple(said[c["path"]]) for c in ch], D["model"]) if said else (None, "")
     ev = [[k, v] for k, v in r.repair(good, "good", "r", sort, notes)]
     ch = next(v for k, v in ev if k == "sorted")["changes"]; own = "penguins" not in press; items = desk.notable(ch, own)
     said_ = book.learn(items); use(homes[r.s.DAD])
-    cases.append({"line": line, "press": press, "fresh": i % 50 == 0, "fell": i % 7 == 3}); real.append({"before": before, "after": t.state(), "events": ev, "lines": said_, "notes": {k: v.decode() for k, v in book.files().items()}, "other": desk.other_line(t.clean(line), [c for c in ch if c["by"] != "rule"]) if said else ""})
+    cases.append({"line": line, "press": press, "fresh": i % 50 == 0, "fell": i % 7 == 3}); real.append({"before": before, "after": t.state(), "events": ev, "lines": said_, "notes": {k: v.decode() for k, v in book.files().items()}, "other": desk.other_line(t.clean(line), [c for c in ch if c["by"] != "rule"]) if exact else "", "near": hit if hit and not exact else None})
 js = f"""require({json.dumps(os.path.join(B.HERE, 'pretend.js'))}); const {{D, cases}} = JSON.parse(require('fs').readFileSync(0)), P = globalThis.Pretend; let book, out = []
 for (const c of cases) {{ if (c.fresh) book = new P.Notebook(D, []); const pc = new P.Computer(D), notes = book.files(); Object.assign(pc.files, notes); const line = P.clean(c.line); pc.line(line); for (const b of c.press) pc.press(b); const own = !c.press.includes('penguins'); if (own) pc.letIn(); if (c.fell) for (const p in notes) delete pc.files[p]
  const before = pc.state(), r = P.repair(D, pc, line, notes), lines = book.learn(P.notable(r.changes, own)), o = P.other(D, line, r.changes); pc.files = r.fixed
- out.push({{before, after: pc.state(), events: r.events, lines, notes: book.files(), other: o.recorded ? '' : o.line}}) }}
+ out.push({{before, after: pc.state(), events: r.events, lines, notes: book.files(), other: o.recorded ? '' : o.line, near: r.events.find(e => e[0] === 'sorted')[1].near ?? null}}) }}
 console.log(JSON.stringify(out))"""
 got = json.loads(subprocess.run(["node", "-e", js], input=json.dumps({"D": D, "cases": cases}), capture_output=True, text=True, check=True).stdout)
 def tidy(x):
@@ -54,6 +54,7 @@ def tidy(x):
         for f in st["Documents"]: f["size"] = 0 if f["name"] == "Other versions" else f["size"]
         for f in st["Desktop"]: f["size"] = 0 if f["name"].endswith(".bin") else f["size"]
     for _, e in x["events"]:
+        e.pop("near", None)
         for c in e.get("changes", []): c.pop("text", None)
         if "changes" in e: e["changes"].sort(key=lambda c: c["path"])
         if _ == "found": e["changes"] = [{k: c[k] for k in ("path", "what", "from") if k in c} for c in e["changes"]]

@@ -8,13 +8,15 @@
 
 ![Dad's desktop full of toolbars and penguins](docs/preview.png)
 
-You are Dad. You finish a sentence in his letter to his sister, then get 30 seconds to ruin his computer: toolbars, penguins, a man who rang about a virus. Then an agent called Mr Plug puts it right.
+Mr Plug is a personal agent that looks after one person's computer. When it gets wrecked, he reads that person's letter to work out which mess is theirs, practises the repair on a copy, then fixes the real one.
 
-## A backup can't do this
+Dad is made up, so you can be the one who wrecks it. You finish a sentence in his letter to his sister, then get 30 seconds: toolbars, penguins, a man who rang about a virus.
 
-A backup would wipe out the letter along with the mess. It also can't know which mess Dad likes.
+## Same mess, different letter
 
-So Mr Plug reads the letter. If it says *"The best thing about this Christmas was my new Shopping Buddy"*, he keeps the toolbar. If it says *"the grandkids singing"*, the same toolbar goes. At the end, press **Same mess, different letter** to see what would have changed.
+Mr Plug keeps different things depending on what Dad wrote. If it says *"The best thing about this Christmas was my new Shopping Buddy"*, he keeps the toolbar. If it says *"the grandkids singing"*, the same toolbar goes. At the end, press **Same mess, different letter** to see what would have changed.
+
+A backup can't do that. It would also wipe out the letter along with the mess.
 
 ## How it works
 
@@ -27,34 +29,36 @@ It uses three [Fly.io Sprites](https://sprites.dev), which are small Linux machi
 | `practice` | A copy of the ruined computer, made and destroyed every round |
 
 1. Save the ruined computer and copy it to `practice`.
-2. Compare every file with the last good day.
+2. Compare every file in Dad's folder with the last good day.
 3. Sort what changed. Fixed rules settle most of it. The AI gets only what the letter could settle.
-4. Try the repair on `practice` and check every file.
+4. Try the repair on `practice` and check every one of those files.
 5. Restore Dad's computer. For a moment the letter is there but his sentence is gone.
 6. Put back what's his, and check again.
 
-In seven real rounds on 26 December the repair took 8 to 11 seconds. There is also a 7-second pause while the sentence is missing. That pause is there on purpose, so you can see it.
+**[The record of one real round](real-round-2026-12-26.md)** shows the times, the files and what the AI decided. It is the round in the video. The repair took 10.5 seconds. There is also a 7-second pause while the sentence is missing. That pause is there on purpose, so you can see it.
 
 ## The AI doesn't get the last word
 
 - His letter and photos are always kept.
 - Anything that lets a stranger in, or asks for money, always goes.
-- "Not sure" is left alone, and the family is told.
+- "Not sure" is left alone, and the page says what to ask him about.
 - A planted note orders the agent to keep every toolbar. A fixed rule throws it out. That is a rule, not the AI being clever.
-- If the AI is down, a fixed list decides and the page says so. If a repair fails, the computer goes back to the last good day with his sentence put back.
+- The fixed rules go by the names of the things I planted, such as `Remote Helper`. They would not spot a real scam they had never seen.
+- If the AI is busy, two others are tried. If all are down, a fixed list decides and the page says so. If a repair fails, the computer goes back to the last good day with his sentence put back.
 
 ## Is the AI worth having?
 
-Partly. I tested it against a fixed list on 30 letters, with 138 decisions:
+Yes, where the letter matters. I tested it against a fixed list on 30 letters, with 138 decisions. In the game, fixed rules settle 66 of those before the AI is asked, so the first row is what it really decides:
 
 | | Fixed list | `qwen3.8-27b` |
 |---|---|---|
-| Matched my answer key exactly | **128** | 114 |
-| Wrong result (kept, removed or left alone) | 10 | **3** |
+| Right on the 72 decisions the AI makes in the game | 62 | **69** |
+| Right on all 138 | **128** | 114 |
+| Kept something that should go, or the reverse | 6 | **1** |
 | Right when the letter changes the answer | 0 of 10 | **10 of 10** |
 | Dad's things thrown out | 6 | **0** |
 
-Most of the AI's misses were calling junk "danger". Both get removed.
+Most of the AI's misses were calling junk "danger". Both get removed. I worked out the first and third rows after the test, from the same results.
 
 Don't read too much into it. Another AI wrote the letters, I wrote the answer key, and each model ran once. The [letters](app/letters.json) and the [full results](sort-test-2026-12-26.txt) are here.
 
@@ -67,8 +71,8 @@ Don't read too much into it. Another AI wrote the letters, I wrote the answer ke
 ## What's real and what isn't
 
 - Dad is made up. So is everyone in his contacts.
-- The replay is a pretend computer inside your browser, and nothing you type leaves the page. For the sentences it offers, the AI's answers are real ones, recorded earlier.
-- The live version uses real machines. It runs on a small free allowance, so it may be asleep.
+- The replay is a pretend computer inside your browser, and nothing you type leaves the page. The AI's answers are real ones, recorded earlier. If you make up a sentence, it uses the nearest one the AI has seen and tells you which.
+- The live version uses real machines. It runs on a small free allowance that ends around 2 January, so it may be asleep or stopped. That is why there is a replay.
 - The plan was written before Hack-mas. All the code was written during it.
 
 ## Try it yourself

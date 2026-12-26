@@ -6,6 +6,12 @@
   const cap = s => s[0].toUpperCase() + s.slice(1), s = n => n === 1 ? '' : 's'
   const nth = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' })[n % 10] || 'th')
   const clean = l => Array.from(l.replace(/[\p{Cc}\p{Cs}\p{Zl}\p{Zp}\u202a-\u202e\u2066-\u2069]/gu, ' ').split(/\s+/).filter(Boolean).join(' ')).slice(0, 120).join('').replace(/[. ]+$/, '')
+  const plain = l => l.toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/[^\p{L}\p{N}']+/gu, ' ').trim()
+  function nearest(D, line) {                              // the sentence the AI has seen that is closest to this one, or null. The same as nearest() in build_replay.py
+    const t = plain(line), same = D.lines.find(l => plain(l) === t); if (same) return { line: same, same: true }
+    if (t.split(' ').some(w => D.not.includes(w) || w.endsWith("n't"))) return null
+    return { line: D.near.find(([words]) => words.some(w => t.includes(w)))[1], same: false }
+  }
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
   const bytes = f => typeof f === 'string' ? new TextEncoder().encode(f).length : f.size
 
@@ -44,7 +50,7 @@
   function repair(D, pc, line, notes) {                    // what the front desk does, all at once: the events and the two computers it leaves behind
     const good = { ...D.seed, ...notes }, now = { ...pc.files }, at = pc.at(), letter = now[at], changes = compare(good, now).filter(c => !(c.path in notes) && c.path !== LETTER).map(c => c.path === STRAY ? { path: STRAY, what: 'moved', from: LETTER } : c), ev = []
     ev.push(['copied', { desktop_was_answering: pc.on }], ['found', { changes: changes.map(c => ({ ...c })) }])
-    const ai = D.answers[line.toLowerCase()], open = []
+    const hit = nearest(D, line), ai = hit && D.answers[hit.line.toLowerCase()], open = []
     for (const c of changes) {
       const known = c.path === LETTER || c.path === STRAY || c.path.startsWith(COPY) ? D.rules[c.path] : c.what === 'moved' || c.what === 'gone' ? D.moved : D.rules[c.path]; c.by = 'rule'
       if (known) [c.verdict, c.why] = known; else if (c.path !== 'Settings/search page.txt') open.push(c)
@@ -52,7 +58,7 @@
     for (const c of open) [c.verdict, c.why, c.by] = ai ? [...ai[c.path], D.model] : [D.fixed[c.path], '', 'fixed list']
     const penguins = changes.find(c => c.path.includes('Dancing Penguins'))?.verdict ?? 'junk'
     for (const c of changes) if (c.path === 'Settings/search page.txt') Object.assign(c, { verdict: penguins, why: 'It came with the penguins.' })
-    ev.push(['sorted', { changes, model: ai && open.length ? D.model : null, asked: open.length }], ['practised', {}], ['restored', { line_missing: true }])
+    ev.push(['sorted', { changes, model: ai && open.length ? D.model : null, asked: open.length, near: ai && open.length && !hit.same ? hit.line : undefined }], ['practised', {}], ['restored', { line_missing: true }])
     const carry = { [LETTER]: letter }; let versions = 0
     for (const c of changes) {
       if (c.what === 'moved' || c.what === 'gone' || c.path === LETTER || c.path === STRAY || !['dad', 'not sure'].includes(c.verdict)) continue
@@ -91,12 +97,12 @@
 
   const notable = (changes, own) => changes.filter(c => !c.path.includes('Letter to Joan') && !(own && c.path.includes('Dancing Penguins') && c.verdict !== 'dad')).map(c => [c.path.split('/').pop(), c.verdict])
   function other(D, line, changes) {                       // the same changes, sorted for somebody else's sentence, from the recorded answers
-    const mine = D.answers[line.toLowerCase()], open = changes.filter(c => c.by !== 'rule'), yes = ['dad', 'not sure'], recorded = !mine
-    const stayed = open.some(c => c.path.includes('Dancing Penguins') && yes.includes(c.verdict)); let pick = D.other[stayed ? 1 : 0]; if (pick.toLowerCase() === line.toLowerCase()) pick = D.other[stayed ? 0 : 1]
-    const yours = recorded ? D.other[1] : line; if (recorded) pick = D.other[0]
-    return { yours, line: pick, model: D.model, recorded, rows: open.map(c => ({ path: c.path, yours: D.answers[yours.toLowerCase()][c.path][0], theirs: D.answers[pick.toLowerCase()][c.path][0], why: D.answers[pick.toLowerCase()][c.path][1] })) }
+    const hit = nearest(D, line), open = changes.filter(c => c.by !== 'rule'), yes = ['dad', 'not sure'], recorded = !hit?.same, key = hit ? hit.line : D.other[1]
+    const stayed = open.some(c => c.path.includes('Dancing Penguins') && yes.includes(c.verdict)); let pick = D.other[stayed ? 1 : 0]; if (pick.toLowerCase() === key.toLowerCase()) pick = D.other[stayed ? 0 : 1]
+    if (!hit) pick = D.other[0]
+    return { yours: recorded ? key : line, line: pick, model: D.model, recorded, rows: open.map(c => ({ path: c.path, yours: D.answers[key.toLowerCase()][c.path][0], theirs: D.answers[pick.toLowerCase()][c.path][0], why: D.answers[pick.toLowerCase()][c.path][1] })) }
   }
-  root.Pretend = { Computer, compare, repair, Notebook, notable, other, clean }
+  root.Pretend = { nearest, Computer, compare, repair, Notebook, notable, other, clean }
   if (!root.document) return
 
   // --- the front desk's four addresses, answered here instead of by a server ---
