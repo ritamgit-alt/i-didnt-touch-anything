@@ -4,6 +4,8 @@
 
 **[Play the replay](https://ritamgit-alt.github.io/i-didnt-touch-anything/)**. It runs in your browser and takes about a minute.
 
+**[Watch a real repair](https://ritamgit-alt.github.io/i-didnt-touch-anything/demo.mp4)**. 58 seconds, one take, on the real machines. A script moves the pointer.
+
 ![Dad's desktop full of toolbars and penguins](docs/preview.png)
 
 You are Dad. You finish a sentence in his letter to his sister, then get 30 seconds to ruin his computer: toolbars, penguins, a man who rang about a virus. Then an agent called Mr Plug puts it right.
@@ -31,7 +33,7 @@ It uses three [Fly.io Sprites](https://sprites.dev), which are small Linux machi
 5. Restore Dad's computer. For a moment the letter is there but his sentence is gone.
 6. Put back what's his, and check again.
 
-In six real rounds on 26 December the repair took 8 to 11 seconds. There is also a 7-second pause while the sentence is missing. That pause is there on purpose, so you can see it.
+In seven real rounds on 26 December the repair took 8 to 11 seconds. There is also a 7-second pause while the sentence is missing. That pause is there on purpose, so you can see it.
 
 ## The AI doesn't get the last word
 

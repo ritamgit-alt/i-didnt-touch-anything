@@ -57,4 +57,4 @@ def build(out):
 
 
 if __name__ == "__main__":
-    build(os.path.join(HERE, "..", "docs")); D = build(os.path.join(HERE, "replay")); print(f"replay built: {len(D['lines'])} recorded sentences, {len(D['rounds'])} visits in the notebook, repair {D['steps']['fixed']} s")
+    build(os.path.join(HERE, "..", "docs")); shutil.copy(os.path.join(HERE, "..", "video", "demo.mp4"), os.path.join(HERE, "..", "docs")); D = build(os.path.join(HERE, "replay")); print(f"replay built: {len(D['lines'])} recorded sentences, {len(D['rounds'])} visits in the notebook, repair {D['steps']['fixed']} s")
