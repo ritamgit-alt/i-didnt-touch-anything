@@ -214,7 +214,7 @@ async function show(e) {
     tell(card('To the family', '', el('p', 'He’s fine. ' + (away ? `I took away ${some(away, 'thing')} and kept what’s his.` : 'There was nothing to take away.') + (ask ? ` I left ${some(ask, 'thing')} for you to ask him about.` : '') + (last.some(c => c.verdict === 'danger') ? ' Someone was after his money or his screen, so please ring him about that.' : '') + ' I told him it was nothing he did.'))); await nap(2200)
   }
   if (e.step === 'noted' && e.lines.length) {
-    look(); const ul = el('ul'); ul.append(...e.lines.map(l => el('li', l))); tell(card('From my notebook on Dad', 'book', ul, el('p', 'Everyone who visits is the same Dad, so I remember all of you.'))); await nap(1800)
+    look(); const ul = el('ul'); ul.append(...e.lines.map(l => el('li', l))); tell(card('From my notebook on Dad', 'book', ul, el('p', window.REPLAY ? 'Play again in this browser and I’ll remember.' : 'Everyone who visits is the same Dad, so I remember all of you.'))); await nap(1800)
   }
   if (e.step === 'report') { const d = el('details'); d.append(el('summary', 'Filed in the family’s Box folder. Read the report'), el('pre', e.text)); tell(card(null, '', d)) }
   if (e.step === 'broken') {
