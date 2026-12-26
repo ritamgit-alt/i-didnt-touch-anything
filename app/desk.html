@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>I didn't touch anything</title>
+<meta name="description" content="I gave my dad a computer he can't break. Please break it.">
+<style>
+:root{--sky:#dfe9ee;--card:#fbfdfd;--ink:#152a3b;--soft:#4a6172;--holly:#a81c2b;--pine:#1d5b43;--rule:#b4c6cf}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--sky);color:var(--ink);font:18px/1.5 "Gill Sans","Gill Sans MT","Gill Sans Nova",Calibri,"Trebuchet MS",sans-serif}
+h1,h2,p{margin:0}
+button{font:inherit;font-weight:600;background:var(--holly);color:#fff;border:0;border-radius:4px;padding:12px 22px;min-height:48px;cursor:pointer}
+button:hover{background:#8c1522}
+button.quiet{background:none;color:var(--ink);border:2px solid var(--ink);padding:8px 16px;min-height:44px}
+button.quiet:hover{background:#fff}
+:focus-visible{outline:3px solid var(--pine);outline-offset:3px}
+[hidden]{display:none!important}
+#door{max-width:940px;margin:0 auto;padding:clamp(36px,11vh,120px) 24px 40px}
+#door h1{font-size:clamp(38px,7.2vw,76px);line-height:1.02;letter-spacing:-.02em;font-weight:600;max-width:13ch}
+#door .please{font-size:clamp(24px,3.4vw,36px);margin:14px 0 clamp(32px,7vh,64px)}
+#door form{border-top:2px solid var(--ink);padding-top:22px}
+#door label{display:block;font-size:clamp(21px,2.7vw,28px);line-height:1.35}
+#line{display:block;width:100%;font:inherit;font-size:clamp(22px,3vw,32px);color:var(--holly);background:none;border:0;border-bottom:3px dotted var(--ink);border-radius:0;padding:8px 0;margin:4px 0 14px}
+#line:focus{outline:0;border-bottom:3px solid var(--holly)}
+#line::placeholder{color:#6d8391;opacity:1}
+.row{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;margin-top:20px}
+.small{font-size:16px;color:var(--soft);max-width:56ch}
+#no{color:var(--holly);font-weight:600}
+#round{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;height:100vh;height:100dvh}
+#top{display:flex;gap:18px;align-items:center;justify-content:space-between;padding:10px 20px;min-height:68px;background:var(--card)}
+#say{font-size:clamp(19px,2.2vw,26px);line-height:1.2;font-weight:600}
+#left{font-variant-numeric:tabular-nums;font-size:26px;font-weight:600;min-width:2ch;text-align:right}
+#room{display:grid;min-height:0;grid-template-columns:minmax(0,1fr)}
+#room.fixing{grid-template-columns:minmax(0,1fr) minmax(360px,440px)}
+#dad{width:100%;height:100%;border:0;background:#0b5d2e}
+#notes{background:var(--card);overflow:auto;padding:22px 24px 40px;border-left:2px solid var(--ink)}
+#notes>*+*{margin-top:18px}
+.said{font-size:21px;line-height:1.35}
+.list{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+.list li{padding:9px 0;border-bottom:1px solid var(--rule);line-height:1.35}
+.list b{display:block;font-weight:600}
+.list .v{float:right;font-weight:600;margin-left:12px}
+.dad .v{color:var(--pine)}.junk .v,.danger .v{color:var(--holly)}.junk b,.danger b{text-decoration:line-through;text-decoration-thickness:2px}
+.list small{font-size:16px;color:var(--soft)}
+.moment{font-size:27px;line-height:1.3;padding:20px 0;border-block:2px solid var(--ink)}
+.gap{display:inline-block;min-width:6ch;border-bottom:3px solid var(--holly);animation:gap 1s steps(1) infinite}
+.back{color:var(--holly)}
+.msg{border-left:4px solid var(--pine);padding:2px 0 2px 14px}
+.msg.fam{border-color:var(--holly)}
+.msg b{display:block}
+@keyframes gap{50%{border-color:transparent}}
+@media (max-width:900px){#room.fixing{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,34fr) minmax(0,66fr)}#notes{border-left:0;border-top:2px solid var(--ink);padding:16px 18px 32px}#top{padding:8px 14px}}
+@media (prefers-reduced-motion:reduce){.gap{animation:none}}
+</style>
+</head>
+<body>
+<main id="door">
+  <h1>I gave my dad a computer he can't break.</h1>
+  <p class="please">Please break it.</p>
+  <form id="form">
+    <label for="line">He's writing to his sister. Finish his sentence first.<br>“The best thing about this Christmas was</label>
+    <input id="line" maxlength="120" autocomplete="off" required placeholder="my new Shopping Buddy">
+    <div class="row"><button id="go">Be Dad</button><p id="no" role="alert"></p></div>
+    <p class="small" style="margin-top:22px">You get 30 seconds on his computer. It's a real one, so the damage is real too. Sound on, if you can. Don't write anything private: an AI reads his letter, and a backup of it is kept until the contest is over.</p>
+  </form>
+  <div id="wait" hidden role="status"><p class="said" id="ahead"></p></div>
+</main>
+<section id="round" hidden>
+  <div id="top"><p id="say" role="status"></p><div class="row" style="margin:0;flex-wrap:nowrap"><span id="left"></span><button class="quiet" id="enough">That's enough</button></div></div>
+  <div id="room"><iframe id="dad" title="Dad's computer"></iframe><div id="notes" hidden></div></div>
+</section>
+<script>
+const $ = id => document.getElementById(id)
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e }
+const nap = ms => new Promise(r => setTimeout(r, ms))
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches
+let line = '', phase = '', told = 0, telling = false, last = null, sound = new Audio(), count = 0
+const tell = (...x) => { $('notes').append(...x); $('notes').scrollTo({ top: 1e6, behavior: calm ? 'auto' : 'smooth' }) }
+const look = () => $('dad').contentWindow?.postMessage('look', location.origin)
+const play = f => { sound.src = 'audio/' + f; sound.play().catch(() => {}) }
+
+const label = p => p.split('/').pop().replace(/\.(json|txt|bin)$/, '')
+const WORD = { dad: 'Kept', junk: 'Removed', danger: 'Removed', 'not sure': 'Left alone' }
+function groups(changes) {
+  const g = new Map()
+  for (const c of changes) {
+    const kind = /\.png(\.exe)?$/.test(c.path) ? 'photo' : /Letter to Joan ./.test(c.path) && c.path.startsWith('Documents/') && !c.path.endsWith('/Letter to Joan.txt') ? 'copy of the letter' : null
+    const k = kind ? kind + c.verdict : c.path; if (!g.has(k)) g.set(k, { ...c, kind, n: 0 }); g.get(k).n++
+  }
+  const order = { danger: 0, dad: 1, 'not sure': 2, junk: 3 }
+  return [...g.values()].sort((a, b) => order[a.verdict] - order[b.verdict])
+}
+const many = (n, w) => n + ' ' + (n === 1 ? w : w === 'copy of the letter' ? 'copies of the letter' : w + 's')
+
+async function show(e) {
+  if (e.step === 'copied') { if (!e.desktop_was_answering) tell(el('p', 'It was unplugged at the wall. I’ve looked past that.')); tell(el('p', 'I’ve made a copy of his computer to practise on.')) }
+  if (e.step === 'found') { count = e.changes.length; tell(el('p', count === 0 ? 'Nothing changed. He really didn’t touch anything.' : (count === 1 ? 'One thing has' : count + ' things have') + ' changed.', 'said')) }
+  if (e.step === 'sorted') {
+    last = e.changes; const ul = el('ul', null, 'list')
+    for (const c of groups(e.changes)) { const li = el('li', null, c.verdict === 'not sure' ? 'ask' : c.verdict); li.append(el('span', WORD[c.verdict], 'v'), el('b', c.kind ? many(c.n, c.kind) : label(c.path))); if (c.why) li.append(el('small', c.why)); ul.append(li) }
+    tell(ul); if (e.asked && !e.model) tell(el('p', 'The AI is having a lie down, so a fixed list sorted these.', 'small')); await nap(1800)
+  }
+  if (e.step === 'practised') { tell(el('p', 'I tried the repair on the copy first. It works.')); await nap(700) }
+  if (e.step === 'restored') {
+    $('say').textContent = 'Computer restored.'; look()
+    const p = el('p', null, 'moment'); p.id = 'moment'; p.append('The best thing about this Christmas was ', el('span', '', 'gap'), '.')
+    tell(el('p', 'Computer restored. But his letter is back to how it was on Tuesday.', 'said'), p); await nap(3000)
+  }
+  if (e.step === 'fixed') {
+    const p = $('moment'), s = el('span', '', 'back'); p.querySelector('.gap').replaceWith(s)
+    if (calm) s.textContent = line; else for (const c of line) { s.textContent += c; await nap(Math.min(60, 1600 / line.length)) }
+    look(); tell(el('p', 'Found it.', 'said')); await nap(900)
+    $('say').textContent = 'Nothing you did, Dad.'; play('fixed.mp3')
+    const danger = last.some(c => c.verdict === 'danger'), a = el('p', null, 'msg'), b = el('p', null, 'msg fam')
+    a.append(el('b', 'To Dad'), 'All fixed, Dad. Nothing you did. Your letter to Joan is just where you left it.')
+    b.append(el('b', 'To the family'), `He’s fine. ${count === 1 ? 'One thing' : count + ' things'} changed. I removed ${e.removed}, kept ${e.kept}` + (e.asked ? ` and left ${e.asked} for you to ask about.` : '.') + (danger ? ' Someone was after his money or his screen, so please ring him about that.' : '') + ' I told him it was nothing he did.')
+    tell(a, b)
+  }
+  if (e.step === 'broken') { $('say').textContent = 'I couldn’t fix all of it.'; tell(el('p', 'Something went wrong in the repair, so I put his computer back to its last good day. His letter is safe.', 'said')) }
+}
+
+function screen(p) {
+  phase = p
+  $('door').hidden = p !== 'door' && p !== 'waiting'; $('round').hidden = !$('door').hidden; $('form').hidden = p !== 'door'; $('wait').hidden = p !== 'waiting'
+  if (p === 'playing') { $('say').textContent = 'He’s only going to have a quick look.'; $('dad').src = 'dad/' }
+  if (p === 'repairing') { $('left').textContent = ''; $('enough').hidden = true; $('say').textContent = 'One new voicemail.'; $('room').classList.add('fixing'); $('notes').hidden = false }
+}
+async function tick() {
+  let m; try { m = await (await fetch('me', { cache: 'no-store' })).json() } catch { return setTimeout(tick, 1500) }
+  if (m.phase === 'waiting') { if (phase !== 'waiting') screen('waiting'); $('ahead').textContent = !m.ready ? 'His computer is warming up. Less than a minute.' : m.ahead ? (m.ahead === 1 ? '1 person is' : m.ahead + ' people are') + ' ahead of you. About a minute each.' : 'He’s just sitting down.' }
+  if (m.phase === 'playing') { if (phase !== 'playing') screen('playing'); $('left').textContent = m.left }
+  if (m.phase === 'repairing' || m.phase === 'done') {
+    if (phase !== 'repairing') { screen('repairing'); const v = el('p', '“' + ['The computer’s gone funny. I didn’t touch anything.', 'It’s only me. It was like this when I sat down.', 'It’s doing the thing again. I haven’t touched it. Well, I touched it, but not like that.', 'There are penguins. I don’t know how penguins got in.', 'Quick question. If a computer says I’ve won something, have I?'][m.voicemail - 1] + '”', 'said'); tell(v); play('vm' + m.voicemail + '.mp3') }
+    if (!telling && told < m.events.length) { telling = true; (async () => { while (told < m.events.length) await show(m.events[told++]); telling = false })() }
+    else if (!telling && m.phase === 'done') end()
+  }
+  if (m.phase === 'over') { if (phase === 'waiting') { screen('door'); $('no').textContent = 'We lost your place. Try again.' } else if (phase === 'playing') again(); else if (!telling) end(); return }
+  setTimeout(tick, 500)
+}
+let ended = false
+function end() { if (ended) return; ended = true; const b = el('button', 'Be Dad again'); b.onclick = again; tell(b) }
+async function again() { try { await fetch('enough', { method: 'POST' }) } catch {} location.reload() }
+
+$('form').onsubmit = async e => {
+  e.preventDefault(); $('no').textContent = ''; $('go').disabled = true; line = $('line').value.trim().replace(/\s+/g, ' ').replace(/\.+$/, '')
+  sound.src = 'audio/fixed.mp3'; sound.muted = true; sound.play().then(() => { sound.pause(); sound.muted = false }).catch(() => { sound.muted = false })
+  try { const r = await fetch('start', { method: 'POST', body: JSON.stringify({ line }) }), j = await r.json(); if (!r.ok) throw Error(j.error); tick() } catch (x) { $('no').textContent = x.message; $('go').disabled = false }
+}
+$('enough').onclick = () => fetch('enough', { method: 'POST' })
+</script>
+</body>
+</html>

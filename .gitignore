@@ -1,0 +1,6 @@
+.DS_Store
+__pycache__/
+*.pyc
+history.jsonl
+letters.json
+.env*
