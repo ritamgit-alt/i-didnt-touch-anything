@@ -105,6 +105,12 @@ def two(ch, letter): heard.append(letter); real_sleep(0.05); return [("dad", "Li
 m.sorter.sort = two; ts = [threading.Thread(target=call, args=("/other",)) for _ in range(5)]; [x.start() for x in ts]; [x.join() for x in ts]
 ok("the AI is asked once, however often the button is pressed", heard == ["was those dancing penguins."] and D.now["other"]["rows"][0] == {"path": P["path"], "yours": "junk", "theirs": "dad", "why": "Likes them."})
 ok("strangers can't ask", call("/other", cookie="dad=x")[0] == 409)
+def ends(ch, letter): D.now["line"] = ""; return [("dad", "Likes them."), ("junk", "No.")], "qwen"
+D.now.update(other=None, line="tea"); m.sorter.sort = ends; call("/other"); ok("his sentence stays in the table if the turn ends meanwhile", D.now["other"]["yours"] == "tea")
+def why(cookie):
+    try: urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{srv.server_port}/other", b"", {"cookie": cookie}), timeout=5)
+    except urllib.error.HTTPError as e: return json.load(e)["error"]
+D.now.update(other=None, line="tea"); m.sorter.sort = lambda ch, letter: (None, "down"); ok("a turn that is over isn't blamed on the AI", "lie down" in why("dad=me") and "turn is over" in why("dad=x"))
 D.now.update(phase="playing"); D.now["stop"].clear(); D.unplugged(D.now); early = D.now["stop"].is_set(); D.now["stop"].clear(); D.now["phase"] = "done"; D.unplugged(D.now); ok("unplugging ends the round, but not the look at the repair", early and not D.now["stop"].is_set())
 ok("a full day offers the replay", said.get("replay") == "replay/" and "enough visitors" in said["error"])
 ok("only leaving clears the cookie", call("/enough")[1] is None and "Max-Age=0" in call("/enough", b"leave")[1])

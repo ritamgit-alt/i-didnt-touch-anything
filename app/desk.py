@@ -70,9 +70,9 @@ class Desk:
             v = self.now
             if not v or v["key"] != key or v["phase"] != "done" or not v["open"]: return None
             if not v["other"]:
-                line = other_line(v["line"], v["open"]); answers, model = sorter.sort(v["open"], r.GOOD_FILES[r.LETTER].decode().replace("______", line))
+                yours = v["line"]; line = other_line(yours, v["open"]); answers, model = sorter.sort(v["open"], r.GOOD_FILES[r.LETTER].decode().replace("______", line))
                 if answers is None: return None
-                v["other"] = {"yours": v["line"], "line": line, "model": model, "rows": [{"path": c["path"], "yours": c["verdict"], "theirs": a, "why": why} for c, (a, why) in zip(v["open"], answers)]}
+                v["other"] = {"yours": yours, "line": line, "model": model, "rows": [{"path": c["path"], "yours": c["verdict"], "theirs": a, "why": why} for c, (a, why) in zip(v["open"], answers)]}
             return v["other"]
 
     # --- the computer ---
@@ -255,7 +255,7 @@ class Page(BaseHTTPRequestHandler):
             who = hashlib.sha256(SALT + ip.encode()).hexdigest() if ip else None
             key, no = desk.join(line, who)
             return self.answer(200, {"ok": True}, cookie=key) if key else self.answer(429, {"error": no, **({"replay": "replay/"} if has_replay() else {})})
-        if self.path == "/other": got = desk.other(self.key()); return self.answer(200, got) if got else self.answer(409, {"error": "The AI is having a lie down, so I can't say."})
+        if self.path == "/other": got = desk.other(self.key()); return self.answer(200, got) if got else self.answer(409, {"error": "The AI is having a lie down, so I can't say." if desk.owns(self.key()) else "Your turn is over, so I can't ask it now."})
         if self.path == "/enough": desk.enough(self.key()); return self.answer(200, {"ok": True}, cookie="" if body == b"leave" else None)
         if self.path.startswith("/dad/do/"):
             if desk.owns(self.key()):
