@@ -2,7 +2,7 @@
 # Send the code to both machines and restart Dad's desktop.
 set -euo pipefail
 cd "$(dirname "$0")"
-fly sprites exec -o personal -s desk --no-port-forward -- cat app/history.jsonl > history.jsonl     # the notebook so far, for the replay
+fly sprites exec -o personal -s desk --no-port-forward -- bash -c 'cat app/history.jsonl 2>/dev/null || true' > history.jsonl     # the notebook so far, for the replay
 PYTHONDONTWRITEBYTECODE=1 python3 build_replay.py
 put() { local m=$1; shift; COPYFILE_DISABLE=1 tar --no-xattrs -cf - "$@" | fly sprites exec -o personal -s "$m" --no-port-forward --stdin -- bash -c 'mkdir -p ~/app && tar -xf - -C ~/app'; }
 put desk line.py sprites.py dad_side.py repair.py round_test.py sorter.py sort_test.py notebook.py box.py desk.py desk.html visit_test.py audio/vm?.mp3 audio/fixed.mp3 replay &  a=$!

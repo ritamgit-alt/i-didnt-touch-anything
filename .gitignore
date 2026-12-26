@@ -2,6 +2,6 @@
 __pycache__/
 *.pyc
 history.jsonl
-letters.json
+app/replay/
 .env*
 box_notes.json

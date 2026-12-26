@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>I didn't touch anything</title>
 <meta name="description" content="I gave my dad a computer he can't break. Please break it.">
+<meta property="og:title" content="I gave my dad a computer he can't break.">
+<meta property="og:description" content="Please break it. An agent called Mr Plug reads his letter and puts it right.">
+<meta property="og:image" content="https://ritamgit-alt.github.io/i-didnt-touch-anything/preview.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%A7%3C/text%3E%3C/svg%3E">
 <style>
 :root{--sky:#dfe9ee;--card:#fbfdfd;--ink:#152a3b;--soft:#4a6172;--holly:#a81c2b;--pine:#1d5b43;--rule:#b4c6cf}
@@ -111,7 +115,7 @@ const el = (tag, text, cls) => { const e = document.createElement(tag); if (text
 const card = (title, cls, ...inside) => { const c = el('div', null, 'card ' + cls); if (title) c.append(el('h3', title)); c.append(...inside); return c }
 const nap = ms => new Promise(r => setTimeout(r, ms))
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches
-const CODE = ''                                             // the link to the code, once it is public
+const CODE = 'https://github.com/ritamgit-alt/i-didnt-touch-anything'                                             // the link to the code, once it is public
 let line = '', phase = '', told = 0, telling = false, last = null, model = null, asked = 0, sound = new Audio(), sent = null
 const bubble = text => { $('bubble').textContent = text }
 function tell(...x) {                                       // show the new part, from its top if it is a long one

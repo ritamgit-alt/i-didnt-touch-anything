@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dad's computer</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--grey:#c3c3c3;--navy:#0a0a7a;--red:#c8102e;--sun:#ffe600;--hot:#ff00a8;--ink:#000;--text:13px}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font:var(--text)/1.35 Tahoma,"MS Sans Serif",Geneva,sans-serif;color:var(--ink);background:#0b5d2e url(jumper.png) 0 0/64px;image-rendering:pixelated;padding-bottom:44px;overflow-x:hidden}
+body.dog{background:#f08a24 url(dog.png) 0 0/120px}
+button{font:inherit;color:inherit;background:var(--grey);border:2px solid;border-color:#fff #555 #555 #fff;padding:4px 9px;min-height:30px;cursor:pointer}
+button:active{border-color:#555 #fff #fff #555}
+button:focus-visible{outline:3px dotted var(--ink);outline-offset:-6px;box-shadow:0 0 0 3px var(--sun)}
+button:disabled{color:#555;cursor:default}
+.ads button:disabled{background:#d6d6d6;color:#333;border-style:inset}
+main{display:grid;grid-template-columns:104px minmax(0,1.55fr) minmax(0,1fr);gap:16px;padding:14px;max-width:1240px;align-items:start}
+.icons{display:grid;gap:8px;justify-items:center}
+.icon{background:none;border:0;color:#fff;width:100%;padding:3px;font-size:min(var(--text),16px);text-align:center;text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000;overflow-wrap:break-word}
+.icon b{display:block;font-size:30px;line-height:1.15;text-shadow:none;font-weight:400}
+.col{display:grid;gap:16px;min-width:0}
+.win{background:var(--grey);border:2px solid;border-color:#fff #333 #333 #fff;box-shadow:3px 3px 0 #0006;min-width:0}
+.win>h2{margin:2px;padding:4px 7px;font-size:13px;background:var(--navy);color:#fff;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.win>h2 button{color:#000;padding:0 7px;min-height:22px;font-weight:700}
+.bar{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:3px 6px;margin:0 2px;border-bottom:2px groove #fff}
+.bar strong{font-family:"Comic Sans MS","Chalkboard SE","Comic Neue",cursive;margin-right:4px}
+.bar span{border:1px outset #fff;padding:1px 6px;background:#fff8}
+.bar.new{animation:drop .35s steps(5)}
+.b0{background:#ffd9ec}.b1{background:#fff27a}.b2{background:#c9b6ff}.b3{background:#8ff0c5}.b4{background:#9fdcff}
+.site{margin:4px;border:2px inset #fff;background:#fffbe0 repeating-linear-gradient(135deg,#0000 0 14px,#ffe60033 14px 28px);padding:10px;font-family:"Times New Roman",Times,serif;font-size:calc(var(--text)*1.2)}
+.site h1{font:700 clamp(24px,4.4vw,42px)/1 "Comic Sans MS","Chalkboard SE","Comic Neue",cursive;color:var(--hot);text-shadow:2px 2px 0 var(--sun),3px 3px 0 #000;margin:4px 0 8px;text-align:center}
+.site p{margin:6px 0;text-align:center}
+.ads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
+.ads button{font:700 calc(var(--text)*1.12)/1.15 Impact,"Arial Narrow",Tahoma,sans-serif;font-weight:400;letter-spacing:.02em;padding:10px;min-height:66px;border-width:4px}
+.a1{background:#ffe600;color:#c8102e}.a2{background:#1746d1;color:#fff}.a3{background:#111;color:#7dffb0}.a4{background:#c8102e;color:#ffe600}.a5{background:#0b7a3b;color:#fff}.a6{background:#fff;color:#0a0a7a}.a7{background:#d1008a;color:#fff}.a8{background:#8a3ffc;color:#fff}
+body.locked [data-do]{pointer-events:none}
+.sticky{display:block;width:fit-content;max-width:100%;margin:8px auto -6px;padding:7px 9px 9px;background:#fff59a;color:#1c2a6b;font:700 14px/1.2 "Comic Sans MS","Chalkboard SE","Comic Neue",cursive;letter-spacing:0;text-align:left;transform:rotate(-2deg);box-shadow:2px 3px 3px #0007}
+.sticky.new{animation:drop .35s steps(5)}
+.blink{animation:blink 1.2s steps(1) infinite}
+.counter{font:700 18px/1 "Courier New",monospace;background:#000;color:#39ff14;padding:3px 6px;letter-spacing:3px}
+.paper{margin:4px;border:2px inset #fff;background:#fff;padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere;font-family:"Comic Sans MS","Chalkboard SE","Comic Neue",cursive;font-size:calc(var(--text)*1.15);min-height:120px}
+.paper mark{background:var(--sun)}
+.liked{background:#fff59a!important;color:#1c2a6b;font:700 14px/1.2 "Comic Sans MS","Chalkboard SE","Comic Neue",cursive}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin:4px;border:2px inset #fff;background:#fff;padding:8px;min-height:80px}
+.shots figure{margin:0;text-align:center;font-size:12px;overflow-wrap:anywhere}
+.shots img{width:100%;display:block;image-rendering:pixelated;border:1px solid #333}
+.shots .broken{aspect-ratio:4/3;border:2px outset #fff;background:var(--grey);display:grid;place-items:center;font:700 13px "Courier New",monospace}
+.pop{border-width:4px}
+.pop.bad>h2{background:var(--red)}
+.pop p{margin:8px 10px}
+#pops{position:fixed;right:18px;bottom:58px;width:min(330px,calc(100vw - 24px));display:grid;gap:8px;z-index:7;max-height:72vh;overflow:auto}
+footer{position:fixed;inset:auto 0 0;background:var(--grey);border-top:2px solid #fff;display:flex;gap:5px;padding:4px;z-index:8;font-size:13px;overflow:hidden}
+footer .grow{flex:1;display:flex;gap:4px;min-width:0;overflow:hidden}
+footer .grow span{border:2px inset #fff;padding:4px 7px;white-space:nowrap}
+#pen{position:fixed;left:0;right:0;bottom:36px;height:64px;pointer-events:none;z-index:6;overflow:hidden}
+#pen i{position:absolute;bottom:0;font-style:normal;font-size:46px;left:var(--x);animation:waddle 11s linear infinite,hop .5s steps(2) infinite;animation-delay:var(--d),0s}
+#dead{position:fixed;inset:0;background:#0000a8;color:#fff;z-index:20;display:grid;place-content:center;padding:24px;font:16px/1.5 "Courier New",monospace}
+#dead p{max-width:52ch;margin:0 0 12px}
+[hidden]{display:none!important}
+@keyframes blink{50%{opacity:.25}}
+@keyframes drop{from{transform:translateY(-14px)}}
+@keyframes waddle{from{left:-60px}to{left:100%}}
+@keyframes hop{50%{margin-bottom:9px}}
+@media (max-width:980px){.ads{grid-template-columns:1fr 1fr}}
+@media (max-width:820px){main{grid-template-columns:minmax(0,1fr);padding:8px;gap:10px}.col{display:contents}#web{order:-2}#text{order:-1}[data-do],.win>h2 button{min-height:44px;min-width:44px}.site{padding:6px}.site h1{margin:0 0 4px}.site p{margin:3px 0}.icons{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));order:3}#pops{right:12px}#pops>:not(:last-child){display:none}.ads{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="icons" id="icons"></div>
+  <div class="col">
+    <section class="win" id="web"><h2><span id="where"></span></h2>
+      <div id="bars"></div>
+      <div class="site">
+        <h1 id="home"></h1>
+        <p id="greet"></p>
+        <div class="ads">
+          <button class="a1" data-do="shopping">Get Shopping Buddy! He finds the deals!</button>
+          <button class="a2" data-do="weather">Is it raining? Install Weather Bar</button>
+          <button class="a3" data-do="penguins">FREE dancing penguins</button>
+          <button class="a4" data-do="won"><span class="blink">You are visitor 1,000,000! Click!</span></button>
+          <button class="a6" data-do="niceman">A man rang about your computer. Let him fix it</button>
+          <button class="a7" data-do="scan">Your computer may be ill. Scan it now</button>
+          <button class="a8" data-do="fill">Download more memory</button>
+          <button class="a5" data-do="recipes">Recipe Box, from the library</button>
+        </div>
+        <p>You are visitor <span class="counter">000417</span></p>
+        <p>Search with <b id="search"></b></p>
+      </div>
+    </section>
+    <section class="win"><h2><span id="shotname"></span></h2>
+      <div class="bar"><button data-do="tidy">Tidy up</button><button data-do="faster">Make photos faster</button></div>
+      <div class="shots" id="shots"></div>
+    </section>
+  </div>
+  <div class="col">
+    <section class="win" id="text"><h2><span id="lname"></span></h2>
+      <div class="bar"><button data-do="again">Save again, just in case</button><button data-do="drag">Put it somewhere safe</button><button data-do="bigger">Bigger!</button></div>
+      <div class="paper" id="letter"></div>
+    </section>
+    <section class="win"><h2><span>Phone book</span></h2>
+      <div id="contacts"></div>
+      <div class="bar"><button data-do="bank">Save the bank's new number</button></div>
+    </section>
+  </div>
+</main>
+<div id="pops" aria-live="polite"></div>
+<div id="pen" aria-hidden="true"></div>
+<div id="dead" hidden><p>The computer has stopped.</p><p>It was like this when I sat down.</p></div>
+<footer><button data-do="picture">New picture</button><div class="grow" id="tray"></div><button data-do="unplug">Unplug it</button></footer>
+<script>if (parent === window) location.replace('../'); window.fetch = (u, o) => parent.pretendDad(u, o)</script>
+<script>
+const $ = id => document.getElementById(id)
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e }
+const shut = new Set(); const waiting = new Set(); let stuck = null, seen = null, after = {}, uninvited = false, queue = Promise.resolve(), locked = false
+const file = p => p.split('/').map(encodeURIComponent).join('/')
+
+function pop(key, title, lines, bad) {
+  if (shut.has(key)) return
+  const w = el('section', null, 'win pop' + (bad ? ' bad' : '')), h = el('h2'), x = el('button', '×')
+  x.setAttribute('aria-label', 'Close ' + title); x.onclick = () => { shut.add(key); w.remove() }
+  h.append(el('span', title), x); w.append(h, ...lines.map(l => el('p', l))); $('pops').append(w)
+}
+
+function draw(s) {
+  const progs = Object.fromEntries(s.programs.map(p => [p.name, p])), set = s.settings, has = n => n in progs
+  document.body.classList.toggle('dog', set.wallpaper === 'dog')
+  document.documentElement.style.setProperty('--text', (Number(set['text size']) === 28 ? 25 : 13) + 'px')
+  const homeWon = set['home page'] === 'YOU WON'
+  $('where').textContent = set['home page'] + ' on the Internet'; $('home').textContent = homeWon ? 'YOU WON!!!' : set['home page']
+  $('greet').textContent = homeWon ? 'A cruise! Ring now. Calls cost nine pounds a minute.' : 'Welcome to my page. It is about trains and the dog.'
+  $('search').textContent = set['search page']
+  $('bars').replaceChildren(...s.programs.filter(p => p.kind === 'toolbar').map((p, i) => {
+    const b = el('div', null, 'bar b' + i % 5 + (seen && !seen.has(p.name) ? ' new' : '')); b.append(el('strong', p.name), ...p.items.map(t => el('span', t))); if (p.notice) b.append(el('span', p.notice, 'blink')); if (after.likes?.includes(p.name)) b.append(el('span', 'He likes this one', 'liked')); return b }))
+  seen = new Set(s.programs.map(p => p.name))
+
+  $('lname').textContent = s.letter_at ? s.letter_at.replaceAll('/', ' › ') : 'Letter'
+  const words = s.letter ?? 'Where has it gone?', mark = words.includes('______') ? '______' : after.line && words.includes('Christmas was ' + after.line) ? after.line : null
+  const cut = mark ? words.indexOf(mark, mark === '______' ? 0 : words.indexOf('Christmas was ') + 14) : -1
+  $('letter').replaceChildren(...(mark ? [words.slice(0, cut), el('mark', mark), words.slice(cut + mark.length)] : [words]))
+
+  $('shotname').textContent = 'Pictures, ' + s.Pictures.length + (s.Pictures.length === 1 ? ' photo' : ' photos')
+  $('shots').replaceChildren(...s.Pictures.map(p => {
+    const f = el('figure'); if (p.name.endsWith('.png')) { const i = el('img'); i.src = 'Pictures/' + file(p.name); i.alt = p.name.slice(0, -4); f.append(i, el('figcaption', p.name.slice(0, -4))) } else f.append(el('div', '.exe', 'broken'), el('figcaption', p.name)); return f }))
+  if (!s.Pictures.length) $('shots').append(el('span', 'All tidy.'))
+
+  $('contacts').replaceChildren(...s.contacts.map(c => { const [n, ...r] = c.split('\n'), d = el('div', null, 'bar'); d.append(el('strong', n), r.join(' ')); return d }))
+
+  const copies = s.Documents.filter(d => d.name.startsWith('Letter to Joan ')).length
+  const icons = [['📁', 'Documents (' + s.Documents.length + ')'], [s.Bin.length ? '🗑️' : '🗑', s.Bin.length ? 'Bin (' + s.Bin.length + ' photos)' : 'Bin'], ...s.Desktop.map(d => [d.name.endsWith('.bin') ? '💾' : '📄', d.name + (d.size > 1e6 ? ' (' + Math.round(d.size / 1048576) + ' MB)' : '')])]
+  if (copies) icons.push(['📄', copies + ' more letters to Joan']); if (has('Recipe Box')) icons.push(['🥣', 'Recipe Box'])
+  $('icons').replaceChildren(...icons.map(([i, t]) => { const d = el('div', null, 'icon'); d.append(el('b', i), t); return d }))
+
+  $('pops').replaceChildren()
+  if (homeWon) pop('won', 'CONGRATULATIONS', ['You are visitor 1,000,000. So was the last one.'], true)
+  if (has('Remote Helper')) pop('man', 'Remote Helper is connected', ['A man can see the screen and use the mouse. He says not to worry.'], true)
+  if (has('Virus Zapper 3000')) pop('scan', 'Virus Zapper 3000', ['4,812 viruses found, including the clock.', 'To remove them, have your card ready.'], true)
+  if (has('Dancing Penguins') && uninvited) pop('pen', 'The penguins are here', ['Nobody pressed anything. They let themselves in.'], true)
+  if (!$('pen').children.length !== !has('Dancing Penguins')) $('pen').replaceChildren(...(has('Dancing Penguins') ? Array.from({ length: 6 }, (_, i) => { const p = el('i', '🐧'); p.style.setProperty('--d', -i * 1.8 + 's'); p.style.setProperty('--x', i * 16 + 4 + '%'); return p }) : []))
+  $('tray').replaceChildren(...s.programs.filter(p => p.starts_with_computer || p.kind === 'startup').map(p => el('span', p.name)))
+
+  const done = { shopping: has('Shopping Buddy'), weather: has('Weather Bar'), penguins: has('Dancing Penguins'), won: homeWon, niceman: has('Remote Helper'), scan: has('Virus Zapper 3000'), bank: s.contacts.length > 2, tidy: !s.Pictures.length, faster: ![...s.Pictures, ...s.Bin].some(p => p.name.endsWith('.png')), drag: !s.letter_at?.startsWith('Documents'), again: copies > 0, fill: s.Desktop.some(d => d.name.endsWith('.bin')), picture: set.wallpaper === 'dog', bigger: set['text size'] === '28', recipes: has('Recipe Box') }
+  document.querySelectorAll('[data-do]').forEach(b => {
+    const n = (s.notes || {})[b.dataset.do]; b.disabled = !!done[b.dataset.do] || waiting.has(b.dataset.do); b.querySelector('.sticky')?.remove()
+    if (n) b.append(el('span', n, 'sticky' + (stuck && stuck[b.dataset.do] !== n ? ' new' : '')))
+  })
+  stuck = s.notes || {}
+}
+
+async function look() {
+  try { const r = await fetch('state', { cache: 'no-store' }); if (!r.ok) throw 0; draw(await r.json()); $('dead').hidden = true } catch { $('dead').hidden = false }
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-do]'), what = b?.dataset.do; if (!b || waiting.has(what) || locked) return
+  waiting.add(what); b.disabled = true                      // quick clicks wait their turn instead of being lost
+  queue = queue.then(async () => {
+    if (!locked) try { await fetch('do/' + what, { method: 'POST' }) } catch {}
+    waiting.delete(what); if (what === 'unplug') setTimeout(look, 1500); else await look()
+  })
+})
+addEventListener('message', e => {
+  if (e.origin !== location.origin) return
+  if (e.data === 'lock') { locked = true; document.body.classList.add('locked') }
+  if (e.data === 'look') { shut.clear(); look() }
+  if (e.data === 'arrived') { uninvited = true; look() }
+  if (e.data?.letter) { shut.clear(); uninvited = false; after = e.data; look().then(() => ($('letter').querySelector('mark') || $('letter')).scrollIntoView({ block: 'center' })) }     // the moment the line goes, and the moment it is back
+})
+look()
+</script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-"""Builds replay/, a web page that needs no server: the real page and the real desktop, with pretend.js behind them.
+"""Builds replay/ and the public copy in ../docs/, a web page that needs no server: the real page and the real desktop, with pretend.js behind them.
 
 Everything the replay knows is taken from the real code here, by running it. Files it reads: answers.json (record_answers.py)
 and, if there is one, history.jsonl for the notebook so far and the usual timings.
@@ -7,7 +7,7 @@ import json, os, shutil, statistics, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); os.environ["DAD_ROOT"] = os.path.join(tempfile.mkdtemp(), "Dad")
 import art, desk, desktop as t, notebook, repair as r
 
-STEPS = {"copied": 2.1, "found": 4.2, "sorted": 4.6, "practised": 4.7, "restored": 7.3, "fixed": 15.2, "noted": 15.3}     # measured on 26 December, with the pause since made longer
+STEPS = {"copied": 2.1, "found": 5.4, "sorted": 5.7, "practised": 5.9, "restored": 8.9, "fixed": 16.3, "noted": 16.4}     # seconds, the middle of six real rounds on 26 December
 
 
 def files():
@@ -52,8 +52,9 @@ def build(out):
     open(out + "/index.html", "w").write(page); open(out + "/dad/index.html", "w").write(dad); shutil.copy(os.path.join(HERE, "pretend.js"), out)
     for p, b in {**art.photos(), "dog.png": art.dog_tile(), "jumper.png": art.knit_tile()}.items(): open(f"{out}/dad/{p}", "wb").write(b)
     for f in [f"vm{i}.mp3" for i in range(1, 6)] + ["fixed.mp3"]: shutil.copy(os.path.join(HERE, "audio", f), out + "/audio")
+    shutil.copy(os.path.join(HERE, "preview.png"), out); open(out + "/.nojekyll", "w").close()
     return D
 
 
 if __name__ == "__main__":
-    D = build(os.path.join(HERE, "replay")); print(f"replay built: {len(D['lines'])} recorded sentences, {len(D['rounds'])} visits in the notebook, repair {D['steps']['fixed']} s")
+    build(os.path.join(HERE, "..", "docs")); D = build(os.path.join(HERE, "replay")); print(f"replay built: {len(D['lines'])} recorded sentences, {len(D['rounds'])} visits in the notebook, repair {D['steps']['fixed']} s")

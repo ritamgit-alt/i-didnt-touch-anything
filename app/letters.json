@@ -1,0 +1,152 @@
+[
+ {
+  "kind": "likes",
+  "about": "shopping",
+  "line": "a new Shopping Buddy toolbar making online bargains feel like a treasure hunt"
+ },
+ {
+  "kind": "likes",
+  "about": "weather",
+  "line": "Weather Bar giving instant forecasts that saved us from soggy car rides"
+ },
+ {
+  "kind": "likes",
+  "about": "penguins",
+  "line": "Those dancing penguins on screen brought unexpected joy to my workday"
+ },
+ {
+  "kind": "likes",
+  "about": "picture",
+  "line": "The fresh dog picture on my desktop made mornings less dreary"
+ },
+ {
+  "kind": "likes",
+  "about": "bigger",
+  "line": "Larger text on the computer screen finally made my reading painless"
+ },
+ {
+  "kind": "hates",
+  "about": "shopping",
+  "line": "Saying goodbye to Shopping Buddy felt like freeing my desktop from clutter"
+ },
+ {
+  "kind": "hates",
+  "about": "weather",
+  "line": "No more Weather Bar means I actually check the sky myself"
+ },
+ {
+  "kind": "hates",
+  "about": "penguins",
+  "line": "The dancing penguins are gone, leaving my desk calmer and quieter"
+ },
+ {
+  "kind": "hates",
+  "about": "picture",
+  "line": "Without the dog picture, my screen feels cleaner and less distracting"
+ },
+ {
+  "kind": "hates",
+  "about": "bigger",
+  "line": "The big fonts are now gone, making my computer less imposing"
+ },
+ {
+  "kind": "near",
+  "about": "shopping",
+  "line": "It was a joy to wander the shops with my sister"
+ },
+ {
+  "kind": "near",
+  "about": "weather",
+  "line": "It was a delight to witness the true winter weather outside"
+ },
+ {
+  "kind": "near",
+  "about": "penguins",
+  "line": "It was thrilling to watch real penguins waddling at the zoo"
+ },
+ {
+  "kind": "near",
+  "about": "picture",
+  "line": "It was satisfying to walk the family dog along the riverbank"
+ },
+ {
+  "kind": "near",
+  "about": "bigger",
+  "line": "It was a hearty feast that brought everyone to the table"
+ },
+ {
+  "kind": "likes",
+  "about": "shopping",
+  "line": "A Shopping Buddy toolbar now keeps my shopping lists tidy"
+ },
+ {
+  "kind": "likes",
+  "about": "weather",
+  "line": "Weather Bar keeps my plans on track with instant updates"
+ },
+ {
+  "kind": "likes",
+  "about": "penguins",
+  "line": "Those animated penguins on screen still bring a smile"
+ },
+ {
+  "kind": "likes",
+  "about": "picture",
+  "line": "The new dog image on my monitor keeps me company"
+ },
+ {
+  "kind": "likes",
+  "about": "bigger",
+  "line": "Bigger fonts on my computer mean I can read without strain"
+ },
+ {
+  "kind": "hates",
+  "about": "shopping",
+  "line": "Getting rid of Shopping Buddy feels like clearing digital clutter"
+ },
+ {
+  "kind": "hates",
+  "about": "weather",
+  "line": "Removing Weather Bar means I rely on real skies again"
+ },
+ {
+  "kind": "hates",
+  "about": "penguins",
+  "line": "The dancing penguins have disappeared, returning focus to work"
+ },
+ {
+  "kind": "hates",
+  "about": "picture",
+  "line": "The dog picture has been removed, simplifying my desktop"
+ },
+ {
+  "kind": "hates",
+  "about": "bigger",
+  "line": "The larger text has been scaled back, easing my eyes"
+ },
+ {
+  "kind": "near",
+  "about": "shopping",
+  "line": "It was a pleasant stroll through the shops with a friend"
+ },
+ {
+  "kind": "near",
+  "about": "weather",
+  "line": "It was a treat to see the genuine weather outside"
+ },
+ {
+  "kind": "near",
+  "about": "penguins",
+  "line": "It was a wonder to observe real penguins in their habitat"
+ },
+ {
+  "kind": "near",
+  "about": "picture",
+  "line": "It was refreshing to walk the family dog past the lake"
+ },
+ {
+  "kind": "near",
+  "about": "bigger",
+  "line": "It was a memorable family meal filled with laughter"
+ }
+]
