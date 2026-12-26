@@ -35,7 +35,7 @@ It uses three [Fly.io Sprites](https://sprites.dev), which are small Linux machi
 5. Restore Dad's computer. For a moment the letter is there but his sentence is gone.
 6. Put back what's his, and check again.
 
-**[The record of one real round](real-round-2026-12-26.md)** shows the times, the files and what the AI decided. It is the round in the video. The repair took 10.5 seconds. There is also a 7-second pause while the sentence is missing. That pause is there on purpose, so you can see it.
+**[The record of one real round](real-round-2026-12-26.md)** shows the times, the files and what the AI decided. It is the round in the video. The repair took 10.2 seconds. There is also a 7-second pause while the sentence is missing. That pause is there on purpose, so you can see it.
 
 ## The AI doesn't get the last word
 
