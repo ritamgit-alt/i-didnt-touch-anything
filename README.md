@@ -65,7 +65,7 @@ Don't read too much into it. Another AI wrote the letters, I wrote the answer ke
 ## Connectors
 
 - **Groq**, as a custom API connector, for the AI. The key never touches a machine.
-- **Deepgram** made Dad's voice. The clips are saved files, not live speech.
+- **Deepgram** is Dad's voice. When the repair is done he answers out loud, and what he says depends on what was kept. In the live version Deepgram speaks it while you wait. If it's slow, a saved clip of the same words plays. The voicemails, the replay and the video use saved clips. Nothing a visitor writes is sent to be spoken.
 - **Box** is written but has only been tested against a pretend Box. Every sticky note Mr Plug leaves on Dad's screen gets a file in the family's folder. Delete the file and the note comes off.
 
 ## What's real and what isn't
