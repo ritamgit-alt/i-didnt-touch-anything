@@ -128,6 +128,7 @@
     if (v.phase === 'playing' && (t > D.play || v.enough || now() - v.out > 2)) {
       const some = [1, 2, 3, 4, ...(v.pressed.includes('won') ? [5, 5] : [])]; v.voicemail = some[Math.floor(Math.random() * some.length)]
       own(); go('repairing'); v.r = repair(D, pc, v.line, notes); v.todo = v.r.events.slice()
+      if (D.like[v.line.toLowerCase()]) { const e = v.todo.find(e => e[0] === 'sorted')[1]; if (e.asked) e.like = D.like[v.line.toLowerCase()] }
       const alone = !v.pressed.includes('penguins'), items = notable(v.r.changes, alone); Object.assign(v.todo.find(e => e[0] === 'found')[1], { pressed: v.pressed.length, own: alone }); v.todo.find(e => e[0] === 'fixed')[1].said = reply_(D, v.r.changes)
       const b = new Notebook(D, [...D.rounds, ...mine]), lines = b.learn(items); v.after = b.files()
       if (items.length) { mine.push(items); try { localStorage.setItem(KEPT, JSON.stringify(mine.slice(-30))) } catch {}; v.todo.push(['noted', { lines }]) }

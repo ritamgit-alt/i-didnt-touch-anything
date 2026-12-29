@@ -122,6 +122,14 @@ D.now["voice"] = L; ok("only his own visitor hears it", [call("/audio/live.mp3",
 V.m.post = lambda *a: b"<html>sorry" * 400; L = V.Live([]); real_sleep(0.1); ok("a page of apology isn't played", L.info()["file"] == "fixed.mp3" and not L.info()["live"])
 def slow_post(*a): real_sleep(2); return mp3
 V.m.post = slow_post; L = V.Live([]); ok("a slow voice isn't waited for", L.info()["file"] == "fixed.mp3")
+M = m.memory; hits = lambda *x: [{"kind": k, "about": a, "line": l, "score": s} for k, a, l, s in x]; buddy, bar = {"path": "Programs/Shopping Buddy.json"}, {"path": "Programs/Weather Bar.json"}
+near = hits(("likes", "shopping", "my new Shopping Buddy", 0.9), ("hates", "shopping", "no more toolbar", 0.8), ("likes", "shopping", "all his deals", 0.7))
+ok("the nearest letters are asked together", M.liked(near) == "shopping" and M.liked(near[1:2]) is None and M.liked([]) is None)
+ok("the one shown agrees, and isn't his own sentence", M.alike("My new Shopping Buddy!", near) == "all his deals" and M.alike("tea", near[1:]) in ("no more toolbar", "all his deals"))
+M.similar = lambda line: near; R = M.Recall("My new shopping buddy"); real_sleep(0.1); got, name = R.sort([buddy, bar])
+ok("with no AI, similar letters save what he likes", [v for v, _ in got] == ["dad", "junk"] and name == M.NAME and R.like == "all his deals")
+def lost(line): raise OSError("no Pinecone")
+M.similar = lost; R = M.Recall("tea"); real_sleep(0.1); ok("with no memory either, the fixed list decides", R.sort([buddy])[0] is None and R.like is None)
 ok("a full day offers the replay", said.get("replay") == "replay/" and "enough visitors" in said["error"])
 ok("only leaving clears the cookie", call("/enough")[1] is None and "Max-Age=0" in call("/enough", b"leave")[1])
 print("all passed" if not bad else f"{bad} FAILED"); sys.exit(bool(bad))

@@ -12,4 +12,6 @@ for l in LINES:
     got, model = sorter.sort(ch, open(t.at(t.LETTER)).read(), sorter.MODELS[:1])          # one model only, so it is one voice
     if got is None: sys.exit(f"no answer: {model}")
     out["model"] = model; out["answers"][l] = {p: list(a) for (_, p, _), a in zip(OPEN, got)}; print(l, [a[0] for a in got], file=sys.stderr, flush=True); time.sleep(PAUSE if l != LINES[-1] else 0)
+import memory
+out["like"] = {l: memory.alike(l, memory.similar(l)) for l in LINES}      # and the practice letter most like each
 print(json.dumps(out, ensure_ascii=False, indent=1))

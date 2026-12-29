@@ -7,7 +7,7 @@ because a front desk has no permission to delete saves. Delete those by hand whe
 import collections, hashlib, http.client, itertools, json, mimetypes, os, random, secrets, threading, time, traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote
-import box, dad_side as d, repair as r, sorter, sprites as s, voice
+import box, dad_side as d, memory, repair as r, sorter, sprites as s, voice
 from line import clean
 from notebook import Notebook
 
@@ -131,6 +131,10 @@ class Desk:
             if "penguins" in v["pressed"] or v["arrived"]: return
             try: s.run(s.DAD, d.LET_IN); v["arrived"] = True
             except Exception: traceback.print_exc()
+        recall = memory.Recall(v["line"])
+        def sort(changes, letter):
+            """The AI if it answers. If none does, the practice letters most like his. If they don't either, the fixed list."""
+            answers, model = sorter.sort(changes, letter); return (answers, model) if answers is not None else recall.sort(changes)
         s.run(s.DAD, d.PRESS, json.dumps([["/line", {"line": v["line"]}]]))
         with self.lock: v["until"] = time.time() + PLAY; v["phase"] = "playing"
         if not wait(min(ARRIVE, PLAY)): penguins(); wait(v["until"] - time.time())
@@ -140,12 +144,13 @@ class Desk:
         t0 = time.time(); self.n += 1; note = {"round": self.n, "steps": {}, "pressed": len(v["pressed"])}; changes = []; hush = 0
         def tell(step, info): v["events"].append({"step": step, **info}); note["steps"][step] = round(time.time() - t0, 1)
         try:
-            for step, info in r.repair(self.good, self.good_id, f"r-{self.boot}-{self.n}", sorter.sort, self.notes):
+            for step, info in r.repair(self.good, self.good_id, f"r-{self.boot}-{self.n}", sort, self.notes):
                 if step == "found": info.update(pressed=len(v["pressed"]), own=own)
                 if step == "sorted":
                     changes = info["changes"]; note.update(model=info["model"], items=notable(changes, own))
                     v["voice"] = voice.Live(changes)
-                    if info["model"]: v["open"] = [c for c in changes if c["by"] != "rule"]
+                    if recall.like and info["asked"]: info["like"] = recall.like; note["remembered"] = True
+                    if info["model"] not in (None, memory.NAME): v["open"] = [c for c in changes if c["by"] != "rule"]
                 if step == "fixed": info["seconds"] = round(time.time() - t0 - hush, 1); info["said"] = v["voice"].info(); note["spoken"] = info["said"]["live"]
                 tell(step, info)
                 if step == "restored": hush = max(HUSH, SHOWN + note["steps"]["copied"] - (time.time() - t0)); time.sleep(hush)      # the letter is there, the line is not

@@ -178,5 +178,15 @@
    ]
   }
  },
- "model": "qwen/qwen3.8-27b"
+ "model": "qwen/qwen3.8-27b",
+ "like": {
+  "my new Shopping Buddy": "a new Shopping Buddy toolbar making online bargains feel like a treasure hunt",
+  "the grandkids singing": "singing carols at the church",
+  "the quiet when they all went home": "a cup of tea in the quiet",
+  "those dancing penguins": "penguins dancing while I typed",
+  "going round the shops with Joan": "It was a joy to wander the shops with my sister",
+  "Biscuit's new picture on the computer": "The new dog image on my monitor keeps me company",
+  "letters big enough to read": "Bigger fonts on my computer mean I can read without strain",
+  "always knowing if it's cloudy": "Weather Bar giving instant forecasts that saved us from soggy car rides"
+ }
 }

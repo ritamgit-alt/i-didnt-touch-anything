@@ -106,7 +106,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:16px;marg
     <input id="line" maxlength="120" autocomplete="off" value="those dancing penguins">
     <div class="row"><button id="go">Be Dad</button><p id="no" role="alert"></p></div>
     <div id="ideas"><span>Or start with one of these:</span></div>
-    <p class="small" id="real" style="margin-top:22px">You get 30 seconds on his computer. It's a real Linux machine with real files, so the damage is real too. Sound on, if you can. Don't write anything private: an AI reads his letter, and a backup of it is kept until the contest is over.</p>
+    <p class="small" id="real" style="margin-top:22px">You get 30 seconds on his computer. It's a real Linux machine with real files, so the damage is real too. Sound on, if you can. Don't write anything private: an AI and a search service read his letter, and a backup of it is kept until the contest is over.</p>
   </form>
   <div id="wait" hidden role="status"><p class="said" id="ahead"></p><p id="rather" hidden>Rather not wait? <a href="replay/">Play the replay</a>. It runs in your browser.</p></div>
 </div><div id="march" aria-hidden="true"></div></main>
@@ -125,7 +125,8 @@ const nap = ms => new Promise(r => setTimeout(r, ms))
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches
 const VIDEO = 'https://ritamgit-alt.github.io/i-didnt-touch-anything/demo.mp4'      // one real round, filmed on the real machines
 const CODE = 'https://github.com/ritamgit-alt/i-didnt-touch-anything'                                             // the link to the code, once it is public
-let line = '', phase = '', told = 0, telling = false, last = null, model = null, asked = 0, near = null, spoken = false, sound = new Audio(), sent = null
+let line = '', phase = '', told = 0, telling = false, last = null, model = null, asked = 0, near = null, spoken = false, like = null, sound = new Audio(), sent = null
+const BY_HEART = 'similar letters'                        // memory.NAME: what decided, when no AI answered
 const bubble = text => { $('bubble').textContent = text }
 function tell(...x) {                                       // show the new part, from its top if it is a long one
   $('log').append(...x); const n = $('notes'), roof = $('helper').offsetHeight, a = x[0], z = x.at(-1)
@@ -197,11 +198,11 @@ async function show(e) {
     bubble(!e.pressed ? 'He really didn’t touch anything!' + came : `You pressed ${some(e.pressed, 'thing')}! ${cap(some(n, 'file'))} changed!` + came); if (e.own) look(); await nap(1700)
   }
   if (e.step === 'sorted') {
-    last = e.changes; model = e.model; near = e.near; const mine = last.filter(c => c.by !== 'rule'), rest = groups(last.filter(c => c.by === 'rule')); asked = mine.length
-    bubble(e.near ? 'I’ve never read that one before! I’ll go by the nearest letter I know!' : model ? 'I’ve read his letter, to see what’s his!' : 'My rules can sort most of this!')
+    last = e.changes; model = e.model; near = e.near; like = e.like; const mine = last.filter(c => c.by !== 'rule'), rest = groups(last.filter(c => c.by === 'rule')); asked = mine.length
+    bubble(e.near ? 'I’ve never read that one before! I’ll go by the nearest letter I know!' : model === BY_HEART ? 'The AI’s busy! I’ll go by the letters I’ve practised on!' : model ? 'I’ve read his letter, to see what’s his!' : 'My rules can sort most of this!')
     if (mine.length) {
       const c = card(model ? 'Because of what he wrote' : 'From a fixed list', '')
-      c.append(el('p', e.near ? `The AI has never seen your sentence. This is what it said about the nearest one it has: “…was ${e.near}.”` : model ? 'The AI read his letter and decided these.' : window.REPLAY ? 'The replay has no AI answer for a sentence like yours, so a fixed list decided these.' : 'The AI is having a lie down, so a fixed list decided these.'), rows(groups(mine))); tell(c)
+      c.append(el('p', e.near ? `The AI has never seen your sentence. This is what it said about the nearest one it has: “…was ${e.near}.”` : model === BY_HEART ? 'The AI is having a lie down, so I went by the three practice letters most like his.' : model ? 'The AI read his letter and decided these.' : window.REPLAY ? 'The replay has no AI answer for a sentence like yours, so a fixed list decided these.' : 'The AI is having a lie down, so a fixed list decided these.'), rows(groups(mine))); if (like) c.append(el('p', `The most similar letter I’ve practised on: “${like}.”`, 'like')); tell(c)
     }
     if (rest.length) { const d = el('details'); d.append(el('summary', `${mine.length ? 'And' : 'My rules settled'} ${some(rest.length, mine.length ? 'other thing' : 'thing')}${mine.length ? ' my rules settled' : ''}`), rows(rest)); tell(card(null, '', d)) }
     await nap(4000)
@@ -273,12 +274,13 @@ let ended = false, came = false
 function end() {
   if (ended) return; ended = true; const again_ = el('button', 'Be Dad again'); again_.onclick = again
   if (!last) return tell(again_)
-  if (asked && (model || window.REPLAY)) { const b = el('button', 'Same mess, different letter'), box = card('What if he’d written something else?', '', b); b.onclick = () => different(b, box); tell(box) }
+  if (asked && (model && model !== BY_HEART || window.REPLAY)) { const b = el('button', 'Same mess, different letter'), box = card('What if he’d written something else?', '', b); b.onclick = () => different(b, box); tell(box) }
   const how = card('What just happened', ''), p = x => how.append(el('p', x)), ruled = last.length - asked
   p(window.REPLAY ? 'This was the replay: a pretend computer in your browser. The live one is a real Linux machine with real files, on Fly.io Sprites. Dad is made up in both.' : 'That was a real Linux machine with real files, on Fly.io Sprites. Dad is made up.')
   p((window.REPLAY ? 'In the live one, ' : '') + 'Mr Plug is an agent on a second machine. He compares every file, tries the repair on a copy, and only then touches Dad’s.')
-  p(model ? `The AI (${model}, through a Sprites connector${window.REPLAY ? ', recorded earlier' : ''}${near ? ', for the nearest sentence it has seen' : ''}) decided ${some(asked, 'file')} from the letter.${ruled ? ` Fixed rules settled the other ${ruled === 1 ? 'one' : ruled}.` : ''}` : 'The AI only gets the files his letter could settle. Fixed rules do the rest.')
-  if (spoken) p('Dad’s last answer was spoken as you waited, by Deepgram, through another connector.')
+  p(model === BY_HEART ? 'No AI answered, so he went by similar letters he has practised on.' : model ? `The AI (${model}, through a Sprites connector${window.REPLAY ? ', recorded earlier' : ''}${near ? ', for the nearest sentence it has seen' : ''}) decided ${some(asked, 'file')} from the letter.${ruled ? ` Fixed rules settled the other ${ruled === 1 ? 'one' : ruled}.` : ''}` : 'The AI only gets the files his letter could settle. Fixed rules do the rest.')
+  if (like) p(`He found the similar letter with Pinecone, through another connector${window.REPLAY ? ', recorded earlier' : ''}.`)
+  if (spoken) p('Dad’s last answer was spoken as you waited, by Deepgram, through a connector too.')
   if (CODE) { const a = el('a', 'See the code'); a.href = CODE; how.append(a) }
   tell(how, again_)
 }

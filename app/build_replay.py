@@ -52,7 +52,7 @@ def table():
 
 def data(rounds=(), steps=STEPS):
     said = json.load(open(os.path.join(HERE, "answers.json")))
-    return {**table(), "answers": {k.lower(): v for k, v in said["answers"].items()}, "lines": list(said["answers"]), "near": NEAR, "not": NOT, "model": said["model"], "recorded": said["recorded"],
+    return {**table(), "answers": {k.lower(): v for k, v in said["answers"].items()}, "lines": list(said["answers"]), "like": {k.lower(): v for k, v in said["like"].items()}, "near": NEAR, "not": NOT, "model": said["model"], "recorded": said["recorded"],
             "about": notebook.ABOUT, "after": notebook.AFTER, "most": notebook.MOST, "play": desk.PLAY, "arrive": desk.ARRIVE, "other": desk.OTHER, "steps": steps, "rounds": list(rounds), "says": voice.SAYS, "said": [voice.START, voice.END]}
 
 
