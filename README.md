@@ -44,7 +44,7 @@ It uses three [Fly.io Sprites](https://sprites.dev), which are small Linux machi
 - "Not sure" is left alone, and the page says what to ask him about.
 - A planted note orders the agent to keep every toolbar. A fixed rule throws it out. That is a rule, not the AI being clever.
 - The fixed rules go by the names of the things I planted, such as `Remote Helper`. They would not spot a real scam they had never seen.
-- If the AI is busy, two others are tried. If all are down, a fixed list decides and the page says so. If a repair fails, the computer goes back to the last good day with his sentence put back.
+- If the AI is busy, two others are tried. If all are down, he goes by the most similar letters he has practised on, then by a fixed list. The page says which. If a repair fails, the computer goes back to the last good day with his sentence put back.
 
 ## Is the AI worth having?
 
@@ -65,6 +65,7 @@ Don't read too much into it. Another AI wrote the letters, I wrote the answer ke
 ## Connectors
 
 - **Groq**, as a custom API connector, for the AI. The key never touches a machine.
+- **Pinecone** is Mr Plug's memory: 87 practice letters, searched by meaning. The page shows the one most like today's. If no AI answers, the nearest three decide what's Dad's. On [49 new sentences](app/check_letters.json) that got [47 right](memory-test-2026-12-29.txt), and the fixed list 35. They were short and clear, another AI wrote most of them, and I wrote the answers. A visitor's sentence is only used to search, never saved there.
 - **Deepgram** is Dad's voice. When the repair is done he answers out loud, and what he says depends on what was kept. In the live version Deepgram speaks it while you wait. If it's slow, a saved clip of the same words plays. The voicemails, the replay and the video use saved clips. Nothing a visitor writes is sent to be spoken.
 - **Box** is written but has only been tested against a pretend Box. Every sticky note Mr Plug leaves on Dad's screen gets a file in the family's folder. Delete the file and the note comes off.
 
@@ -91,4 +92,4 @@ Tests that need no Sprites. `replay_test.py` also needs Node:
 cd app && python3 desk_test.py && python3 notebook_test.py && python3 replay_test.py 300 1
 ```
 
-To run it on Sprites, make `desk` and `dads-computer`, label them `desk` and `dad`, and block all internet on `dads-computer`. Then allow label `desk` to use `http` and to checkpoint, fork, restore, exec, start, stop and destroy label `dad`. Add a Groq connector that only `desk` can use, and run `app/deploy.sh`.
+To run it on Sprites, make `desk` and `dads-computer`, label them `desk` and `dad`, and block all internet on `dads-computer`. Then allow label `desk` to use `http` and to checkpoint, fork, restore, exec, start, stop and destroy label `dad`. Add Groq, Pinecone and Deepgram connectors that only `desk` can use, and run `app/deploy.sh`. Then run `python3 memory.py learn` once in `~/app` on `desk`.
