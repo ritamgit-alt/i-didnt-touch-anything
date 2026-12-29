@@ -70,4 +70,27 @@ box.folders.clear(); ok("finds the folders again after a restart", box.file("six
 bin_(box.FOLDER); ok("and makes a new one if the family moved it", box.file("seventh.txt", "x", book) and "seventh.txt" in files)
 for i in [i for i, n in names.items() if n[1] == box.NOTES or n[1].startswith(("Shopping", "The peng"))]: names.pop(i)
 box.folders.clear(); ok("moving the folder doesn't silence every note", box.taken_down() == set() and box.file("eighth.txt", "x", book) and PG in [n for _, n in names.values()])
+
+# the safety record, with a pretend WorkOS that is as strict about the shape as the real one says it is
+import trail
+sent, orgs, seen = [], {}, {"down": False, "shape": None}
+class Work(BaseHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def out(self, code, x): b = json.dumps(x).encode(); self.send_response(code); self.send_header("content-length", str(len(b))); self.end_headers(); self.wfile.write(b)
+    def do_GET(self): i = orgs.get(self.path.split("/")[-1]); self.out(200, {"id": i}) if i else self.out(404, {})
+    def do_POST(self):
+        q = json.loads(self.rfile.read(int(self.headers["content-length"])))
+        if seen["down"]: return self.out(503, {})
+        if self.path == "/organizations": orgs[q["external_id"]] = "org_1"; return self.out(201, {"id": "org_1"})
+        if self.path.endswith("/schemas"): seen["shape"] = q; return self.out(201, {"version": 1})
+        kinds = {t["type"]: set(t.get("metadata", {}).get("properties", {})) for t in seen["shape"]["targets"]}; e = q["event"]
+        good = q["organization_id"] == "org_1" and all(set(t.get("metadata", {})) <= kinds[t["type"]] for t in e["targets"]) and set(e["metadata"]) <= set(seen["shape"]["metadata"]["properties"]) and all(isinstance(x, str) for x in e["metadata"].values())
+        if self.headers["idempotency-key"] not in [k for k, _ in sent]: sent.append((self.headers["idempotency-key"], e))
+        self.out(200 if good else 400, {"success": good})
+wrk = ThreadingHTTPServer(("127.0.0.1", 0), Work); threading.Thread(target=wrk.serve_forever, daemon=True).start()
+trail.gateway = lambda: None; ok("no WorkOS connected: not logged, no fuss", trail.log("r-1", 1798285052, 7.1, ch, "good-1") is False and not sent)
+trail.gateway = lambda: f"http://127.0.0.1:{wrk.server_port}"; trail.setup(); ok("logs a repair, one line for each thing that had changed", trail.log("r-1", 1798285052, 7.1, ch, "good-1") and len(sent[0][1]["targets"]) == len(ch) + 1 and sent[0][1]["metadata"]["result"] == "repaired")
+ok("never the letter, nor what the AI said about it", "SECRET" not in json.dumps(sent)); ok("sent twice, logged once", trail.log("r-1", 1798285052, 7.1, ch, "good-1") and len(sent) == 1)
+ok("a failed repair is logged as one", trail.log("r-2", 1798285052, 7.1, ch, "good-1", False) and sent[1][1]["metadata"]["result"].startswith("failed"))
+seen["down"] = True; ok("WorkOS down: it says it isn't logged", trail.log("r-3", 1798285052, 7.1, ch, "good-1") is False)
 print("all passed" if not bad else f"{bad} FAILED"); sys.exit(bool(bad))

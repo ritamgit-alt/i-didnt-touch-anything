@@ -3,7 +3,7 @@
 The real repair runs here on two folders instead of two machines. Only the machines are pretend: every rule is the real one.
 """
 import base64, contextlib, io, json, os, random, shutil, subprocess, sys, tempfile, time
-import build_replay as B, desk, desktop as t, notebook, repair as r, dad_side as d, voice
+import build_replay as B, desk, desktop as t, notebook, repair as r, dad_side as d, voice, box
 N, SEED = int(sys.argv[1]) if len(sys.argv) > 1 else 200, int(sys.argv[2]) if len(sys.argv) > 2 else 1
 top = tempfile.mkdtemp(); homes = {n: f"{top}/{n}" for n in (r.s.DAD, r.s.PRACTICE)}; saves = f"{top}/saves"; on = [True]
 os.makedirs(homes[r.s.DAD])
@@ -29,7 +29,8 @@ use(homes[r.s.DAD]); t.seed(); good = r.good_save("good"); book = notebook.Noteb
 for i in range(N):
     press = rnd.sample(list(t.BUTTONS), rnd.choice([0, 1, 2, 4, 6, 9, 16]) if i else 16); line = rnd.choice(lines); r.s.restore(r.s.DAD, "good"); use(homes[r.s.DAD])
     if i % 50 == 0: book = notebook.Notebook()
-    notes = book.files(); r.write(r.s.DAD, notes); use(homes[r.s.DAD]); assert t.finish_letter(line)
+    if rnd.random() < 0.3: book.quiet ^= {rnd.choice(list(notebook.NAME))}      # the family bins a note, or fetches it back
+    quiet = sorted(book.quiet); notes = book.files(); r.write(r.s.DAD, notes); use(homes[r.s.DAD]); assert t.finish_letter(line)
     for b in press:
         if b == "unplug": on[0] = False
         else: t.BUTTONS[b]()
@@ -40,11 +41,11 @@ for i in range(N):
     ev = [[k, v] for k, v in r.repair(good, "good", "r", sort, notes)]
     ch = next(v for k, v in ev if k == "sorted")["changes"]; own = "penguins" not in press; items = desk.notable(ch, own)
     said_ = book.learn(items); use(homes[r.s.DAD])
-    cases.append({"line": line, "press": press, "fresh": i % 50 == 0, "fell": i % 7 == 3}); real.append({"before": before, "after": t.state(), "events": ev, "lines": said_, "notes": {k: v.decode() for k, v in book.files().items()}, "other": desk.other_line(t.clean(line), [c for c in ch if c["by"] != "rule"]) if exact else "", "near": hit if hit and not exact else None, "said": list(voice.reply(ch))})
+    cases.append({"line": line, "press": press, "fresh": i % 50 == 0, "fell": i % 7 == 3, "quiet": quiet, "at": 1798000000 + i * 40000}); real.append({"before": before, "after": t.state(), "events": ev, "lines": said_, "notes": {k: v.decode() for k, v in book.files().items()}, "other": desk.other_line(t.clean(line), [c for c in ch if c["by"] != "rule"]) if exact else "", "near": hit if hit and not exact else None, "said": list(voice.reply(ch)), "report": list(box.report(1798000000 + i * 40000, 7, ch, said_)), "book": book.text(), "files": box.notes(book)})
 js = f"""require({json.dumps(os.path.join(B.HERE, 'pretend.js'))}); const {{D, cases}} = JSON.parse(require('fs').readFileSync(0)), P = globalThis.Pretend; let book, out = []
-for (const c of cases) {{ if (c.fresh) book = new P.Notebook(D, []); const pc = new P.Computer(D), notes = book.files(); Object.assign(pc.files, notes); const line = P.clean(c.line); pc.line(line); for (const b of c.press) pc.press(b); const own = !c.press.includes('penguins'); if (own) pc.letIn(); if (c.fell) for (const p in notes) delete pc.files[p]
+for (const c of cases) {{ if (c.fresh) book = new P.Notebook(D, []); book.quiet = new Set(c.quiet); const pc = new P.Computer(D), notes = book.files(); Object.assign(pc.files, notes); const line = P.clean(c.line); pc.line(line); for (const b of c.press) pc.press(b); const own = !c.press.includes('penguins'); if (own) pc.letIn(); if (c.fell) for (const p in notes) delete pc.files[p]
  const before = pc.state(), r = P.repair(D, pc, line, notes), lines = book.learn(P.notable(r.changes, own)), o = P.other(D, line, r.changes); pc.files = r.fixed
- out.push({{before, after: pc.state(), events: r.events, lines, notes: book.files(), other: o.recorded ? '' : o.line, near: r.events.find(e => e[0] === 'sorted')[1].near ?? null, said: (x => [x.file.slice(0, -4), x.text])(P.said(D, r.changes))}}) }}
+ out.push({{before, after: pc.state(), events: r.events, lines, notes: book.files(), other: o.recorded ? '' : o.line, near: r.events.find(e => e[0] === 'sorted')[1].near ?? null, said: (x => [x.file.slice(0, -4), x.text])(P.said(D, r.changes)), report: (x => [x.name, x.text])(P.report(D, c.at, 7, r.changes, lines)), book: book.text(), files: book.notes()}}) }}
 console.log(JSON.stringify(out))"""
 got = json.loads(subprocess.run(["node", "-e", js], input=json.dumps({"D": D, "cases": cases}), capture_output=True, text=True, check=True).stdout)
 def tidy(x):

@@ -7,7 +7,7 @@ because a front desk has no permission to delete saves. Delete those by hand whe
 import collections, hashlib, http.client, itertools, json, mimetypes, os, random, secrets, threading, time, traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote
-import box, dad_side as d, memory, repair as r, sorter, sprites as s, voice
+import box, dad_side as d, memory, repair as r, sorter, sprites as s, trail, voice
 from line import clean
 from notebook import Notebook
 
@@ -169,13 +169,16 @@ class Desk:
     def remember(self, at, note, changes, tell):
         """After the repair: the notebook, the notes on the screen and the family's report. None of it can spoil a repair."""
         lines = self.book.learn(note["items"])
-        if "failed" in note: return
+        def log(): note["logged"] = trail.log(f"r-{self.boot}-{self.n}", at, note["seconds"], changes, self.good_id, "failed" not in note)
+        if "failed" in note: return log()
         try: self.book.quiet = box.taken_down(); self.put_notes(); tell("noted", {"lines": lines})
         except Exception: traceback.print_exc()
         try:
             name, text = box.report(at, note["seconds"], changes, lines); note["box"] = box.file(name, text, self.book)
-            if note["box"]: tell("report", {"text": text, "name": name})
+            if note["box"]: tell("report", {"text": text, "name": name, "book": self.book.text(), "notes": box.notes(self.book)})
         except Exception: traceback.print_exc()
+        log()
+        if note["logged"]: tell("logged", {"things": len(changes)})
 
 
 def voicemail(pressed):

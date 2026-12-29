@@ -67,6 +67,7 @@ body:has(#door:not([hidden])){background:#0b5d2e url(data:image/png;base64,iVBOR
 .card h3{margin:0 0 6px;font-size:19px;line-height:1.25;color:#a3005a}
 .card p+p{margin-top:8px}
 .card a{color:#0a0a7a}
+.folder{border-color:#1746d1}.folder summary{overflow-wrap:anywhere;font-weight:700;padding:6px 0;cursor:pointer}.note{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:8px 0;border-top:2px dotted #a3005a}.note button{flex:none;font-size:16px;padding:6px 12px;min-height:44px}.gone{text-decoration:line-through;opacity:.75}
 .phone{border-color:#00c8c8}.phone p,.moment{font-size:21px;line-height:1.35}
 .list{list-style:none;margin:0;padding:0}
 .list li{padding:8px 0;border-top:2px dotted #a3005a;line-height:1.35}
@@ -83,6 +84,7 @@ body:has(#door:not([hidden])){background:#0b5d2e url(data:image/png;base64,iVBOR
 .flip{width:100%;border-collapse:collapse}.flip th,.flip td{text-align:left;vertical-align:top;padding:7px 8px 7px 0;border-top:2px dotted #a3005a}.flip thead th{border:0;font-weight:400}
 .stays{color:#0b5d2e;font-weight:700}.goes{color:#a81c2b;font-weight:700}
 #log button{font-family:"Comic Sans MS","Chalkboard SE","Comic Neue",cursive;background:#ff2fa0;color:#000;border:5px outset #ff8fd0;border-radius:0;width:100%}
+#log .note button{width:auto}
 #log button:hover{background:#6bff3d}#log button:disabled{background:#cfcfcf;border-style:inset;cursor:default}
 summary{cursor:pointer;font-weight:700;min-height:44px;padding-top:10px}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:16px;margin:8px 0 0}
@@ -227,7 +229,18 @@ async function show(e) {
   if (e.step === 'noted' && e.lines.length) {
     look(); const ul = el('ul'); ul.append(...e.lines.map(l => el('li', l))); tell(card('From my notebook on Dad', 'book', ul, el('p', window.REPLAY ? 'Play again in this browser and I’ll remember.' : 'Everyone who visits is the same Dad, so I remember all of you.'))); await nap(1800)
   }
-  if (e.step === 'report') { const d = el('details'); d.append(el('summary', 'Filed in the family’s Box folder. Read the report'), el('pre', e.text)); tell(card(null, '', d)) }
+  if (e.step === 'report') {
+    const file = (name, text) => { const d = el('details'); d.append(el('summary', name), el('pre', text)); return d }, live = !window.REPLAY
+    const c = card('In the family’s Box folder', 'folder', el('p', live ? 'I’ve just filed these, so the family knows.' : 'The live one files these in Box for the family. This folder is a pretend one.'), file(e.name, e.text), file('My notebook on Dad.txt', e.book))
+    c.append(el('p', !e.notes.length ? 'No notes on his screen yet. If he falls for the same thing twice, I’ll leave him one.' : live ? 'Notes on his screen. The family can delete one, and I’ll take it down:' : 'Notes on his screen. You’re the family now, so bin one if you like:'))
+    for (const [name, says, b] of e.notes) {
+      const r = el('div', null, 'note'), t = el('span'); t.append(el('b', name), ' “' + says.replaceAll('\'', '’') + '”'); r.append(t)
+      if (!live) { const k = el('button', 'Bin it'); k.setAttribute('aria-label', 'Bin ' + name); k.onclick = async () => { const { gone } = await (await fetch('bin', { body: b })).json(); k.textContent = gone ? 'Fetch it back' : 'Bin it'; t.classList.toggle('gone', gone); look(); bubble(gone ? 'All right! I’ve taken it off his screen!' : 'Back up it goes!') }; r.append(k) }
+      c.append(r)
+    }
+    tell(c); await nap(2600)
+  }
+  if (e.step === 'logged') tell(card(null, '', el('p', `Logged with WorkOS: what I did with ${e.things === 1 ? 'the one thing' : 'each of the ' + e.things + ' things'} that had changed, and who decided. It gives me no way to edit that later.`)))
   if (e.step === 'broken') {
     $('notes').classList.remove('hush'); $('say').textContent = 'I couldn’t fix all of it.'; last = null
     if (e.put_back) { look(); bubble('Something went wrong in the repair, so I put his computer back to its last good day. His letter is safe.') }

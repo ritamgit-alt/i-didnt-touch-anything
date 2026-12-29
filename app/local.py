@@ -5,7 +5,7 @@ For trying the page without using up a round: python3 local.py [port] [down]. "d
 import contextlib, io, json, os, shutil, sys, tempfile, threading
 from http.server import ThreadingHTTPServer
 top = tempfile.mkdtemp(); PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8096; DOWN = "down" in sys.argv
-import desktop as t, desk, box, dad_side as d, memory, sorter, sprites as s, voice
+import desktop as t, desk, box, dad_side as d, memory, sorter, sprites as s, trail, voice
 homes = {n: f"{top}/{n}" for n in (s.DAD, s.PRACTICE)}; saves = f"{top}/saves"; os.makedirs(homes[s.DAD]); t.ROOT = homes[s.DAD] + "/Dad"; on = [True]
 lock = threading.RLock()
 
@@ -41,7 +41,7 @@ def sort(changes, letter):
 voice.speak = lambda text: open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "audio", "vm1.mp3"), "rb").read()
 practice = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "practice.json")))
 def similar(line): return [{**c, "score": 0.5} for c in practice if c["about"] == ("penguins" if "penguin" in line else "shopping") and c["kind"] == "likes"][:4]      # crude, but it needs no Pinecone
-memory.similar = similar; sorter.sort = sort; box.gateway = lambda: None
+memory.similar = similar; sorter.sort = sort; box.gateway = trail.gateway = lambda: None
 
 
 class Dad(t.Page):

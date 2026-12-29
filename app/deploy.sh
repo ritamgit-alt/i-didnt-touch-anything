@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 fly sprites exec -o personal -s desk --no-port-forward -- bash -c 'cat app/history.jsonl 2>/dev/null || true' > history.jsonl     # the notebook so far, for the replay
 PYTHONDONTWRITEBYTECODE=1 python3 build_replay.py
 put() { local m=$1; shift; COPYFILE_DISABLE=1 tar --no-xattrs -cf - "$@" | fly sprites exec -o personal -s "$m" --no-port-forward --stdin -- bash -c 'mkdir -p ~/app && tar -xf - -C ~/app'; }
-put desk line.py sprites.py dad_side.py repair.py round_test.py sorter.py sort_test.py notebook.py box.py make_voices.py voice.py memory.py practice.json check_letters.json desk.py desk.html visit_test.py audio/vm?.mp3 audio/fixed.mp3 audio/said-*.mp3 replay &  a=$!
+put desk line.py sprites.py dad_side.py repair.py round_test.py sorter.py sort_test.py notebook.py box.py trail.py make_voices.py voice.py memory.py practice.json check_letters.json desk.py desk.html visit_test.py audio/vm?.mp3 audio/fixed.mp3 audio/said-*.mp3 replay &  a=$!
 put dads-computer line.py desktop.py desktop.html art.py & b=$!
 wait $a; wait $b
 fly sprites exec -o personal -s dads-computer --no-port-forward --timeout 30s -- bash -lc 'PY=$(python3 -c "import sys,os;print(os.path.realpath(sys.executable))")

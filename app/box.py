@@ -105,6 +105,11 @@ def page(book, b):
     return f"{cap(NAME[b])}\n\n{now}\n\nDon't want me to put one up? Delete this file. I look here before every visit.\n"
 
 
+def notes(book):
+    """[file name, what the note says, its button] for every note on his screen."""
+    return [[f"{cap(NAME[b])}.txt", book.note(b), b] for b in book.up()]
+
+
 def file(name, text, book):
     """True once the report really is in the folder. `book` is the notebook."""
     try:
