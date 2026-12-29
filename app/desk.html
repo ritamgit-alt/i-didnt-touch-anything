@@ -125,7 +125,7 @@ const nap = ms => new Promise(r => setTimeout(r, ms))
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches
 const VIDEO = 'https://ritamgit-alt.github.io/i-didnt-touch-anything/demo.mp4'      // one real round, filmed on the real machines
 const CODE = 'https://github.com/ritamgit-alt/i-didnt-touch-anything'                                             // the link to the code, once it is public
-let line = '', phase = '', told = 0, telling = false, last = null, model = null, asked = 0, near = null, sound = new Audio(), sent = null
+let line = '', phase = '', told = 0, telling = false, last = null, model = null, asked = 0, near = null, spoken = false, sound = new Audio(), sent = null
 const bubble = text => { $('bubble').textContent = text }
 function tell(...x) {                                       // show the new part, from its top if it is a long one
   $('log').append(...x); const n = $('notes'), roof = $('helper').offsetHeight, a = x[0], z = x.at(-1)
@@ -220,7 +220,7 @@ async function show(e) {
     $('notes').classList.remove('hush'); $('notes').scrollTop = p.offsetTop - $('helper').offsetHeight - 14; $('say').textContent = 'Nothing you did, Dad.'; bubble('All done! Nothing he did!')
     const g = groups(last), away = g.filter(c => !stays(c.verdict)).length, ask = g.filter(c => c.verdict === 'not sure').length
     tell(card('To Dad', 'phone', el('p', 'All fixed, Dad. Nothing you did. Your letter to Joan is safe.'))); await nap(1500)
-    play('fixed.mp3'); tell(card('Dad', 'phone', el('p', '“All fixed? Oh, lovely. I told you I didn’t touch anything.”'))); await nap(3400)
+    spoken = e.said.live; play(e.said.file); tell(card('Dad', 'phone', el('p', '“' + e.said.text.replaceAll('\'', '’') + '”'))); await nap(1500); await Promise.race([nap(9000), new Promise(r => { if (sound.paused || sound.ended) r(); else sound.onended = r })]); await nap(900)
     tell(card('To the family', '', el('p', 'He’s fine. ' + (away ? `I took away ${some(away, 'thing')} and kept what’s his.` : 'There was nothing to take away.') + (ask ? ` I left ${some(ask, 'thing')} for you to ask him about.` : '') + (last.some(c => c.verdict === 'danger') ? ' Someone was after his money or his screen, so please ring him about that.' : '') + ' I told him it was nothing he did.'))); await nap(2200)
   }
   if (e.step === 'noted' && e.lines.length) {
@@ -278,6 +278,7 @@ function end() {
   p(window.REPLAY ? 'This was the replay: a pretend computer in your browser. The live one is a real Linux machine with real files, on Fly.io Sprites. Dad is made up in both.' : 'That was a real Linux machine with real files, on Fly.io Sprites. Dad is made up.')
   p((window.REPLAY ? 'In the live one, ' : '') + 'Mr Plug is an agent on a second machine. He compares every file, tries the repair on a copy, and only then touches Dad’s.')
   p(model ? `The AI (${model}, through a Sprites connector${window.REPLAY ? ', recorded earlier' : ''}${near ? ', for the nearest sentence it has seen' : ''}) decided ${some(asked, 'file')} from the letter.${ruled ? ` Fixed rules settled the other ${ruled === 1 ? 'one' : ruled}.` : ''}` : 'The AI only gets the files his letter could settle. Fixed rules do the rest.')
+  if (spoken) p('Dad’s last answer was spoken as you waited, by Deepgram, through another connector.')
   if (CODE) { const a = el('a', 'See the code'); a.href = CODE; how.append(a) }
   tell(how, again_)
 }

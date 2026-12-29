@@ -7,7 +7,7 @@ because a front desk has no permission to delete saves. Delete those by hand whe
 import collections, hashlib, http.client, itertools, json, mimetypes, os, random, secrets, threading, time, traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote
-import box, dad_side as d, repair as r, sorter, sprites as s
+import box, dad_side as d, repair as r, sorter, sprites as s, voice
 from line import clean
 from notebook import Notebook
 
@@ -144,8 +144,9 @@ class Desk:
                 if step == "found": info.update(pressed=len(v["pressed"]), own=own)
                 if step == "sorted":
                     changes = info["changes"]; note.update(model=info["model"], items=notable(changes, own))
+                    v["voice"] = voice.Live(changes)
                     if info["model"]: v["open"] = [c for c in changes if c["by"] != "rule"]
-                if step == "fixed": info["seconds"] = round(time.time() - t0 - hush, 1)
+                if step == "fixed": info["seconds"] = round(time.time() - t0 - hush, 1); info["said"] = v["voice"].info(); note["spoken"] = info["said"]["live"]
                 tell(step, info)
                 if step == "restored": hush = max(HUSH, SHOWN + note["steps"]["copied"] - (time.time() - t0)); time.sleep(hush)      # the letter is there, the line is not
         except Exception as e:
@@ -186,6 +187,9 @@ def other_line(line, open_):
     """The sentence most likely to change the answer: about penguins if they went, about something else if they stayed."""
     stayed = any("Dancing Penguins" in c["path"] and c["verdict"] in ("dad", "not sure") for c in open_); pick = OTHER[1 if stayed else 0]
     return pick if pick.lower() != line.lower() else OTHER[0 if stayed else 1]
+
+
+CLIPS = {f"{c}.mp3" for c in ["fixed", *(f"vm{i}" for i in range(1, 6)), *(row[2] for row in voice.SAYS)]}
 
 
 def has_replay(): return os.path.exists(os.path.join(HERE, "replay", "index.html"))
@@ -234,7 +238,10 @@ class Page(BaseHTTPRequestHandler):
         path = self.path.split("?")[0]
         if path == "/": return self.answer(200, open(os.path.join(HERE, "desk.html"), "rb").read(), "text/html; charset=utf-8")
         if path == "/me": return self.answer(200, desk.look(self.key()))
-        if path.startswith("/audio/") and path[7:] in {f"vm{i}.mp3" for i in range(1, 6)} | {"fixed.mp3"}:
+        if path == "/audio/live.mp3":
+            v = desk.now
+            if v and v["key"] == self.key() and v.get("voice") and v["voice"].audio: return self.answer(200, v["voice"].audio, "audio/mpeg")
+        if path.startswith("/audio/") and path[7:] in CLIPS:
             return self.answer(200, open(os.path.join(HERE, "audio", path[7:]), "rb").read(), "audio/mpeg")
         if path.startswith("/replay/"):                  # the same page with a pretend computer, for when he has had enough visitors
             f = os.path.realpath(os.path.join(HERE, "replay", unquote(path[8:]))); f = os.path.join(f, "index.html") if os.path.isdir(f) else f

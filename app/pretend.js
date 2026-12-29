@@ -102,7 +102,12 @@
     if (!hit) pick = D.other[0]
     return { yours: recorded ? key : line, line: pick, model: D.model, recorded, rows: open.map(c => ({ path: c.path, yours: D.answers[key.toLowerCase()][c.path][0], theirs: D.answers[pick.toLowerCase()][c.path][0], why: D.answers[pick.toLowerCase()][c.path][1] })) }
   }
-  root.Pretend = { nearest, Computer, compare, repair, Notebook, notable, other, clean }
+  function reply_(D, changes) {                            // what Dad says when it's fixed. The same as reply() in voice.py
+    const got = {}; for (const c of changes) got[c.path.split('/').pop()] = ['dad', 'not sure'].includes(c.verdict)
+    const [, , clip, more] = D.says.find(([f, stayed]) => got[f] === stayed) ?? [0, 0, 'fixed', '']
+    return { text: [D.said[0], more, D.said[1]].filter(Boolean).join(' '), file: clip + '.mp3', live: false }
+  }
+  root.Pretend = { said: reply_, nearest, Computer, compare, repair, Notebook, notable, other, clean }
   if (!root.document) return
 
   // --- the front desk's four addresses, answered here instead of by a server ---
@@ -123,7 +128,7 @@
     if (v.phase === 'playing' && (t > D.play || v.enough || now() - v.out > 2)) {
       const some = [1, 2, 3, 4, ...(v.pressed.includes('won') ? [5, 5] : [])]; v.voicemail = some[Math.floor(Math.random() * some.length)]
       own(); go('repairing'); v.r = repair(D, pc, v.line, notes); v.todo = v.r.events.slice()
-      const alone = !v.pressed.includes('penguins'), items = notable(v.r.changes, alone); Object.assign(v.todo.find(e => e[0] === 'found')[1], { pressed: v.pressed.length, own: alone })
+      const alone = !v.pressed.includes('penguins'), items = notable(v.r.changes, alone); Object.assign(v.todo.find(e => e[0] === 'found')[1], { pressed: v.pressed.length, own: alone }); v.todo.find(e => e[0] === 'fixed')[1].said = reply_(D, v.r.changes)
       const b = new Notebook(D, [...D.rounds, ...mine]), lines = b.learn(items); v.after = b.files()
       if (items.length) { mine.push(items); try { localStorage.setItem(KEPT, JSON.stringify(mine.slice(-30))) } catch {}; v.todo.push(['noted', { lines }]) }
     }

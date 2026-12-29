@@ -112,6 +112,16 @@ def why(cookie):
     except urllib.error.HTTPError as e: return json.load(e)["error"]
 D.now.update(other=None, line="tea"); m.sorter.sort = lambda ch, letter: (None, "down"); ok("a turn that is over isn't blamed on the AI", "lie down" in why("dad=me") and "turn is over" in why("dad=x"))
 D.now.update(phase="playing"); D.now["stop"].clear(); D.unplugged(D.now); early = D.now["stop"].is_set(); D.now["stop"].clear(); D.now["phase"] = "done"; D.unplugged(D.now); ok("unplugging ends the round, but not the look at the repair", early and not D.now["stop"].is_set())
+V = m.voice; mp3 = b"ID3" + b"x" * 3000; calls = []
+def reply(*x): return V.reply([{"path": f"Programs/{n}.json", "verdict": v} for n, v in x])[0]
+ok("Dad's answer goes by what was kept", [reply(("Dancing Penguins", "junk"), ("Shopping Buddy", "dad")), reply(("Shopping Buddy", "junk"), ("Dancing Penguins", "junk")), reply(("Dancing Penguins", "dad"), ("Remote Helper", "danger")), reply()] == ["said-buddy", "said-nobuddy", "said-penguins", "fixed"])
+ok("every line he can say has a saved clip", all(os.path.getsize(os.path.join(os.path.dirname(os.path.abspath(m.__file__)), "audio", c)) > 2000 for c in m.CLIPS))
+def post(url, body, kind, timeout): calls.append(json.loads(body)["text"]); return mp3
+V.m.gateway, V.m.post = lambda: "", post; L = V.Live([]); real_sleep(0.1); ok("a live answer is used when it's ready", L.info() == {"text": "All fixed? Oh, lovely. I told you I didn't touch anything.", "file": "live.mp3", "live": True} and calls == [L.text])
+D.now["voice"] = L; ok("only his own visitor hears it", [call("/audio/live.mp3", None)[0], call("/audio/live.mp3", None, "dad=x")[0], call("/audio/said-buddy.mp3x", None)[0]] == [200, 404, 404])
+V.m.post = lambda *a: b"<html>sorry" * 400; L = V.Live([]); real_sleep(0.1); ok("a page of apology isn't played", L.info()["file"] == "fixed.mp3" and not L.info()["live"])
+def slow_post(*a): real_sleep(2); return mp3
+V.m.post = slow_post; L = V.Live([]); ok("a slow voice isn't waited for", L.info()["file"] == "fixed.mp3")
 ok("a full day offers the replay", said.get("replay") == "replay/" and "enough visitors" in said["error"])
 ok("only leaving clears the cookie", call("/enough")[1] is None and "Max-Age=0" in call("/enough", b"leave")[1])
 print("all passed" if not bad else f"{bad} FAILED"); sys.exit(bool(bad))

@@ -5,7 +5,7 @@ For trying the page without using up a round: python3 local.py [port] [down]. "d
 import contextlib, io, json, os, shutil, sys, tempfile, threading
 from http.server import ThreadingHTTPServer
 top = tempfile.mkdtemp(); PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8096; DOWN = "down" in sys.argv
-import desktop as t, desk, box, dad_side as d, sorter, sprites as s
+import desktop as t, desk, box, dad_side as d, sorter, sprites as s, voice
 homes = {n: f"{top}/{n}" for n in (s.DAD, s.PRACTICE)}; saves = f"{top}/saves"; os.makedirs(homes[s.DAD]); t.ROOT = homes[s.DAD] + "/Dad"; on = [True]
 lock = threading.RLock()
 
@@ -38,6 +38,7 @@ def sort(changes, letter):
     if not changes or DOWN: return ([], None) if not changes else (None, "down")
     got = said.get(line) or said["those dancing penguins" if "penguin" in line else "my new shopping buddy" if "shopping buddy" in line else "the grandkids singing"]      # a guess, for sentences the AI never saw
     return [tuple(got[c["path"]]) for c in changes], "qwen/qwen3.8-27b" if line in said else "a pretend AI"
+voice.speak = lambda text: open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "audio", "vm1.mp3"), "rb").read()
 sorter.sort = sort; box.gateway = lambda: None
 
 

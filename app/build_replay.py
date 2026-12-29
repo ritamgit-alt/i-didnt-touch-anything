@@ -5,7 +5,7 @@ and, if there is one, history.jsonl for the notebook so far and the usual timing
 """
 import json, os, shutil, statistics, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); os.environ["DAD_ROOT"] = os.path.join(tempfile.mkdtemp(), "Dad")
-import art, desk, desktop as t, notebook, repair as r
+import art, desk, desktop as t, notebook, repair as r, voice
 
 STEPS = {"copied": 2.1, "found": 5.4, "sorted": 5.7, "practised": 5.9, "restored": 8.9, "fixed": 16.3, "noted": 16.4}     # seconds, the middle of six real rounds on 26 December
 
@@ -53,7 +53,7 @@ def table():
 def data(rounds=(), steps=STEPS):
     said = json.load(open(os.path.join(HERE, "answers.json")))
     return {**table(), "answers": {k.lower(): v for k, v in said["answers"].items()}, "lines": list(said["answers"]), "near": NEAR, "not": NOT, "model": said["model"], "recorded": said["recorded"],
-            "about": notebook.ABOUT, "after": notebook.AFTER, "most": notebook.MOST, "play": desk.PLAY, "arrive": desk.ARRIVE, "other": desk.OTHER, "steps": steps, "rounds": list(rounds)}
+            "about": notebook.ABOUT, "after": notebook.AFTER, "most": notebook.MOST, "play": desk.PLAY, "arrive": desk.ARRIVE, "other": desk.OTHER, "steps": steps, "rounds": list(rounds), "says": voice.SAYS, "said": [voice.START, voice.END]}
 
 
 def build(out):
@@ -68,7 +68,7 @@ def build(out):
     assert dad.count("<script>\nconst $ = ") == 1; dad = dad.replace("<script>\nconst $ = ", "<script>if (parent === window) location.replace('../'); window.fetch = (u, o) => parent.pretendDad(u, o)</script>\n<script>\nconst $ = ")
     open(out + "/index.html", "w").write(page); open(out + "/dad/index.html", "w").write(dad); shutil.copy(os.path.join(HERE, "pretend.js"), out)
     for p, b in {**art.photos(), "dog.png": art.dog_tile(), "jumper.png": art.knit_tile()}.items(): open(f"{out}/dad/{p}", "wb").write(b)
-    for f in [f"vm{i}.mp3" for i in range(1, 6)] + ["fixed.mp3"]: shutil.copy(os.path.join(HERE, "audio", f), out + "/audio")
+    for f in sorted(desk.CLIPS): shutil.copy(os.path.join(HERE, "audio", f), out + "/audio")
     shutil.copy(os.path.join(HERE, "preview.png"), out); open(out + "/.nojekyll", "w").close()
     return D
 

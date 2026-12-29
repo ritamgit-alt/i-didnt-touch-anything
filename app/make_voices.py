@@ -15,13 +15,13 @@ LINES = {
 
 
 def gateway():
-    out = subprocess.run(["sprite-env", "connectors", "find", "deepgram"], capture_output=True, text=True, check=True).stdout
+    out = subprocess.run(["sprite-env", "connectors", "find", "deepgram"], capture_output=True, text=True, check=True, timeout=10).stdout
     return json.loads(out)["connector"]["gateway_base_url"]
 
 
-def post(url, body, kind):
+def post(url, body, kind, timeout=40):
     r = urllib.request.Request(url, data=body, headers={"content-type": kind})
-    with urllib.request.urlopen(r, timeout=40) as f:
+    with urllib.request.urlopen(r, timeout=timeout) as f:
         return f.read()
 
 
@@ -33,8 +33,9 @@ def make(base, voice, key, folder):
     return f"{os.path.basename(path):22} {heard['metadata']['duration']:4.1f}s  {heard['results']['channels'][0]['alternatives'][0]['transcript']}"
 
 
-VOICE = sys.argv[1] if len(sys.argv) > 1 else "draco"
+VOICE = "draco"
 if __name__ == "__main__":
+    if len(sys.argv) > 1: VOICE = sys.argv[1]
     os.makedirs("audio", exist_ok=True)
     base = gateway()
     jobs = [(VOICE, k) for k in LINES] + [(v, "vm1") for v in sys.argv[2:]]
