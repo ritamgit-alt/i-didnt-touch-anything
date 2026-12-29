@@ -68,8 +68,7 @@ Don't read too much into it. Another AI wrote the letters, I wrote the answer ke
 - **Pinecone** is Mr Plug's memory: 87 practice letters, searched by meaning. The page shows the one most like today's. If no AI answers, the nearest three decide what's Dad's. On [49 new sentences](app/check_letters.json) that got [47 right](memory-test-2026-12-29.txt), and the fixed list 35. They were short and clear, another AI wrote most of them, and I wrote the answers. A visitor's sentence is only used to search, never saved there.
 - **Deepgram** is Dad's voice. When the repair is done he answers out loud, and what he says depends on what was kept. In the live version Deepgram speaks it while you wait. If it's slow, a saved clip of the same words plays. The video has the live voice. The voicemails and the replay use saved clips. Nothing a visitor writes is sent to be spoken.
 - **Box** is the family's folder. After each repair Mr Plug files a report there and updates his notebook. Every sticky note he leaves on Dad's screen gets a file too. Delete the file and the note comes off. The replay has a pretend folder where you can try that.
-
-There is also code for a safety record in **WorkOS**, so that a list of what he did is kept where he can't edit it. It isn't connected yet and has only been tested against a pretend WorkOS.
+- **WorkOS**, as a custom API connector, keeps the safety record. Mr Plug can change a whole computer, so somebody else should hold the list of what he did. Every repair becomes one Audit Logs event: each thing that had changed, what he did with it, and whether a rule or the AI decided. WorkOS has no call to edit an event. It isn't tamper-proof, because the same key could delete the whole account it's kept under. [A real one is here](real-round-2026-12-29.md#a-later-round-logged-in-workos). It was added after the video.
 
 ## What's real and what isn't
 
@@ -94,4 +93,4 @@ Tests that need no Sprites. `replay_test.py` also needs Node:
 cd app && python3 desk_test.py && python3 notebook_test.py && python3 replay_test.py 300 1
 ```
 
-To run it on Sprites, make `desk` and `dads-computer`, label them `desk` and `dad`, and block all internet on `dads-computer`. Then allow label `desk` to use `http` and to checkpoint, fork, restore, exec, start, stop and destroy label `dad`. Add Groq, Pinecone, Deepgram and Box connectors that only `desk` can use, and run `app/deploy.sh`. Then run `python3 memory.py learn` once in `~/app` on `desk`.
+To run it on Sprites, make `desk` and `dads-computer`, label them `desk` and `dad`, and block all internet on `dads-computer`. Then allow label `desk` to use `http` and to checkpoint, fork, restore, exec, start, stop and destroy label `dad`. Add Groq, Pinecone, Deepgram, Box and WorkOS connectors that only `desk` can use, and run `app/deploy.sh`. Then run `python3 memory.py learn` and `python3 trail.py setup` once each in `~/app` on `desk`.

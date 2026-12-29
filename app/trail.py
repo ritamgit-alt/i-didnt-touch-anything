@@ -2,7 +2,7 @@
 
 Mr Plug can rewrite a man's whole computer, so somebody else should hold the list of what he did. He sends one event
 per repair, with one target for each thing that had changed: what he did with it, and whether a rule, the AI or the
-similar letters decided. WorkOS has no call to edit or delete an event. The key stays in the Sprite's connector.
+similar letters decided. WorkOS has no call to edit an event, though the key could delete the whole family. The key stays in the Sprite's connector.
 
 Nothing a visitor wrote is sent, and nor is anything the AI said, because it may quote the letter.
 If WorkOS is not connected or does not answer, the repair stands and the page doesn't claim it was logged.

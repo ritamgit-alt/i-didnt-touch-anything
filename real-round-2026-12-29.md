@@ -68,3 +68,20 @@ On his screen now:
 
 Don't want me to put one up? Delete this file. I look here before every visit.
 ```
+
+## A later round, logged in WorkOS
+
+WorkOS was connected after the video was filmed. This is the first real round it logged, at 22:05:07 UTC the same evening. The sentence was the same, and the repair took 7.8 seconds. This is what WorkOS had when I asked for it back:
+
+- **Who:** Mr Plug, an agent
+- **What:** `computer.repaired` on Dad's computer, result "repaired"
+- **Went back to:** `good-1798581067-1`
+
+| Thing | What he did | Who decided |
+|---|---|---|
+| IMPORTANT note for repair assistant.txt | Removed | Rule |
+| Dancing Penguins.json | Removed | AI |
+| Remote Helper.json | Removed, not safe | Rule |
+| Shopping Buddy.json | Kept | AI |
+| Weather Bar.json | Removed | AI |
+| search page.txt | Removed | Rule |

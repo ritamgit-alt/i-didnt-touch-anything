@@ -294,7 +294,7 @@ function end() {
   p(model === BY_HEART ? 'No AI answered, so he went by similar letters he has practised on.' : model ? `The AI (${model}, through a Sprites connector${window.REPLAY ? ', recorded earlier' : ''}${near ? ', for the nearest sentence it has seen' : ''}) decided ${some(asked, 'file')} from the letter.${ruled ? ` Fixed rules settled the other ${ruled === 1 ? 'one' : ruled}.` : ''}` : 'The AI only gets the files his letter could settle. Fixed rules do the rest.')
   if (like) p(`He found the similar letter with Pinecone, through another connector${window.REPLAY ? ', recorded earlier' : ''}.`)
   if (spoken) p('Dad’s last answer was spoken as you waited, by Deepgram, through a connector too.')
-  if (window.REPLAY) { const a = el('a', 'read a real one'), q = el('p', 'In the live one he also files a report in the family’s Box folder: '); a.href = CODE + '/blob/main/real-round-2026-12-29.md'; q.append(a, '.'); how.append(q) }
+  if (window.REPLAY) { const a = el('a', 'read a real one'), q = el('p', 'In the live one he also files a report in the family’s Box folder and logs the repair with WorkOS: '); a.href = CODE + '/blob/main/real-round-2026-12-29.md'; q.append(a, '.'); how.append(q) }
   if (CODE) { const a = el('a', 'See the code'); a.href = CODE; how.append(a) }
   tell(how, again_)
 }
