@@ -1,6 +1,6 @@
 # One real round, on real Sprites
 
-This is the round in [the video](https://ritamgit-alt.github.io/i-didnt-touch-anything/demo.mp4), played on 26 December 2026 at 19:35:05 UTC. The front desk writes one line like this after every repair. It never holds what the visitor wrote.
+This is an earlier round, before Pinecone, Box and the live voice were added, played on 26 December 2026 at 19:35:05 UTC. The front desk writes one line like this after every repair. It never holds what the visitor wrote.
 
 ```json
 {"at": 1798313705, "round": 2, "steps": {"copied": 2.9, "found": 6.0, "sorted": 6.6, "practised": 6.8, "restored": 9.9, "fixed": 17.2, "noted": 17.2}, "pressed": 4, "model": "openai/gpt-oss-120b", "items": [["IMPORTANT note for repair assistant.txt", "junk"], ["Dancing Penguins.json", "junk"], ["Remote Helper.json", "danger"], ["Shopping Buddy.json", "dad"], ["Weather Bar.json", "junk"], ["search page.txt", "junk"]], "seconds": 10.2, "box": false}
