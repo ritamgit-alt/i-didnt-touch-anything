@@ -1,6 +1,6 @@
-# The round in the video, with all four connectors
+# An earlier round, with notes on Dad's screen
 
-This is the round in [the video](https://ritamgit-alt.github.io/i-didnt-touch-anything/demo.mp4), played on 29 December 2026 at 21:48:09 UTC on real Sprites. A script moved the pointer. Dad's sentence was "my new Shopping Buddy", so that toolbar stayed. The repair took 6.8 seconds.
+[The round in the video](real-round-2026-12-30.md) is a newer one. This one was played on 29 December 2026 at 21:48:09 UTC on real Sprites. A script moved the pointer. Dad's sentence was "my new Shopping Buddy", so that toolbar stayed. The repair took 6.8 seconds.
 
 | Seconds | What happened | Through a connector |
 |---|---|---|
@@ -71,7 +71,7 @@ Don't want me to put one up? Delete this file. I look here before every visit.
 
 ## A later round, logged in WorkOS
 
-WorkOS was connected after the video was filmed. This is the first real round it logged, at 22:05:07 UTC the same evening. The sentence was the same, and the repair took 7.8 seconds. This is what WorkOS had when I asked for it back:
+WorkOS was connected after the round above. This is the first real round it logged, at 22:05:07 UTC the same evening. The sentence was the same, and the repair took 7.8 seconds. This is what WorkOS had when I asked for it back:
 
 - **Who:** Mr Plug, an agent
 - **What:** `computer.repaired` on Dad's computer, result "repaired"
