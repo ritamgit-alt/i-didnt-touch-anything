@@ -43,11 +43,17 @@ body:has(#door:not([hidden])){background:#0b5d2e url(data:image/png;base64,iVBOR
 #ideas{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;font-size:17px;color:var(--soft)}
 #ideas button{background:none;color:var(--ink);border:0;border-bottom:2px solid var(--rule);border-radius:0;font-weight:400;padding:8px 2px;min-height:44px;text-align:left}
 #ideas button:hover{border-color:var(--holly)}
-#pretend{margin-top:18px;padding-top:14px;border-top:2px dotted #a3005a;max-width:62ch}#short{font-size:17px;margin-bottom:10px}#short a{color:#0a0a7a;margin-left:.3em}
+#door .row{margin-top:0}#go{font-size:clamp(23px,2.8vw,30px);padding:14px 30px;border:5px outset #ff6b7c;border-radius:0}
+.letter{font-size:clamp(18px,2vw,21px);max-width:62ch;margin-top:18px;word-spacing:.08em;text-wrap:pretty}.letter b{color:var(--holly)}
+#change{margin-top:8px}#change label{margin-top:8px}#real{margin-top:12px}#real a{color:#0a0a7a;margin-left:.3em}#private{margin-top:14px}
 #round{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;height:100vh;height:100dvh}
-#top{display:flex;gap:18px;align-items:center;justify-content:space-between;padding:10px 20px;min-height:68px;background:var(--card)}
+#top{display:flex;gap:8px 24px;align-items:center;padding:8px 20px;min-height:72px;background:var(--card)}
+.talk{flex:1;min-width:0}#top .talk canvas{width:44px;height:48px}
+#score{font-size:22px;white-space:nowrap}#count{display:inline-block;min-width:1.2em;text-align:right;font-size:34px;line-height:1;color:var(--holly);font-variant-numeric:tabular-nums}#count.up{animation:up .3s steps(3)}
+#enough{white-space:nowrap}
+@keyframes up{from{transform:scale(1.6)}}
 #say{font-size:clamp(19px,2.2vw,26px);line-height:1.2;font-weight:600}
-#left{font-variant-numeric:tabular-nums;font-size:26px;font-weight:600;min-width:2ch;text-align:right}
+#left{font-variant-numeric:tabular-nums;font-size:26px;font-weight:600;min-width:3ch;text-align:right}
 #room{display:grid;min-height:0;grid-template-columns:minmax(0,1fr)}
 #room.fixing{grid-template-columns:minmax(0,1fr) minmax(380px,480px)}
 #dad{width:100%;height:100%;border:0;background:#0b5d2e}
@@ -76,6 +82,8 @@ body:has(#door:not([hidden])){background:#0b5d2e url(data:image/png;base64,iVBOR
 .dad .v{color:#0b5d2e}.junk .v,.danger .v{color:#a81c2b}.junk b,.danger b{text-decoration:line-through;text-decoration-thickness:2px}
 .card p+.list{margin-top:10px}
 .list small{font-size:16px;color:#3d3d3d}
+.result h3{font-size:27px;line-height:1.15}.result .quote{font-size:21px;line-height:1.35}
+#more>summary{background:#fffef2;color:#101010;border:5px ridge #00c8c8;padding:11px 14px;font-family:"Comic Sans MS","Chalkboard SE","Comic Neue",cursive;font-size:17px}#more>*+*{margin-top:16px}
 .moment{background:#fff;color:#101010;padding:20px 14px;font-size:25px}
 .gap{display:inline-block;min-width:6ch;border-bottom:3px solid #a81c2b;animation:gap 1s steps(1) infinite}
 .back{background:#ffe600}
@@ -93,27 +101,31 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:16px;marg
 .hush #log>:not(#moment){display:none}.hush .moment{border-color:#152a3b;border-width:2px;border-style:solid}
 @keyframes wobble{50%{transform:rotate(-5deg) translateY(-3px)}}
 @keyframes gap{50%{border-color:transparent}}
-@media (max-width:900px){#room.fixing{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,36fr) minmax(0,64fr)}#notes{border-left:0;border-top:6px ridge #ff2fa0}#top{padding:6px 14px;min-height:60px}#door .plug canvas,.plug canvas{width:66px;height:72px}.wa{display:none}.bubble{font-size:17px}#helper{padding-top:8px}#door{padding:8px 8px 70px}#door>.sheet{border-width:6px;padding-top:10px}#door .row{margin-top:10px}#line{margin:0 0 6px;padding:4px 0}#march{display:none}}
-@media (min-width:901px) and (max-height:800px){#door{padding-top:12px}#door>.sheet{padding-top:12px}#door h1{font-size:44px}#door .please{font-size:24px;margin:0 0 8px}.band{margin-bottom:12px}#short{margin-bottom:6px}#door label{font-size:23px}#line{font-size:26px;padding:4px 0;margin:2px 0 8px}#door .row{margin-top:12px}#real{margin-top:10px!important}}
-@media (prefers-reduced-motion:reduce){.gap,.plug canvas,#march i{animation:none}}
+@media (max-width:900px){#room.fixing{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,36fr) minmax(0,64fr)}#notes{border-left:0;border-top:6px ridge #ff2fa0}#top{flex-wrap:wrap;gap:4px 12px;padding:6px 12px;min-height:60px}#enough{padding:6px 10px}.talk{order:2;flex-basis:100%;gap:10px}#top .talk canvas{width:33px;height:36px}#say{min-height:2.4em;display:flex;align-items:center}#score{flex:1;font-size:19px}#door .plug canvas,.plug canvas{width:66px;height:72px}.wa{display:none}.bubble{font-size:17px}#helper{padding-top:8px}#door{padding:8px 8px 70px}#door>.sheet{border-width:6px;padding-top:10px}#line{margin:0 0 6px;padding:4px 0}#march{display:none}}
+@media (min-width:901px) and (max-height:800px){#door{padding-top:12px}#door>.sheet{padding-top:12px}#door h1{font-size:44px}#door .please{font-size:24px;margin:0 0 8px}.band{margin-bottom:12px}#door label{font-size:23px}#line{font-size:26px;padding:4px 0;margin:2px 0 8px}}
+@media (prefers-reduced-motion:reduce){.gap,.plug canvas,#march i,#count.up{animation:none}}
 </style>
 </head>
 <body>
 <main id="door"><div class="sheet">
   <h1>I gave my dad a computer he can't break.</h1>
   <p class="please">Please break it.</p>
-  <div class="band"><p class="wa" aria-hidden="true">Mr Plug is helping!!!</p><div class="plug"><canvas width="22" height="24" aria-hidden="true"></canvas><p class="bubble">I'm the agent who looks after Dad's computer! Break it and I'll fix it! Change his letter and I'll keep different things!</p></div></div>
+  <div class="band"><p class="wa" aria-hidden="true">Mr Plug is helping!!!</p><div class="plug"><canvas width="22" height="24" aria-hidden="true"></canvas><p class="bubble">You're Dad! You have 30 seconds! Break everything! I'll fix it!</p></div></div>
   <form id="form">
-    <label for="line">He's writing to his sister. Finish his sentence, or leave it.<br>“The best thing about this Christmas was</label>
-    <input id="line" maxlength="120" autocomplete="off" value="those dancing penguins">
-    <div class="row"><button id="go">Be Dad</button><p id="no" role="alert"></p></div>
-    <div id="ideas"><span>Or start with one of these:</span></div>
-    <p class="small" id="real" style="margin-top:22px">You get 30 seconds on his computer. It's a real Linux machine with real files, so the damage is real too. Sound on, if you can. Don't write anything private: an AI and a search service read his letter, and a backup of it is kept until the contest is over.</p>
+    <div class="row"><button id="go">Start breaking it</button><p id="no" role="alert"></p></div>
+    <p class="letter">He's just written to his sister: “The best thing about this Christmas was <b id="wrote">those dancing penguins</b>.” If he loves something harmless, Mr Plug keeps it.</p>
+    <details id="change"><summary>Change his letter first, if you like</summary>
+      <label for="line">“The best thing about this Christmas was</label>
+      <input id="line" maxlength="120" autocomplete="off" value="those dancing penguins">
+      <div id="ideas"><span>Or start with one of these:</span></div>
+      <p class="small" id="private">Don't write anything private: an AI and a search service read his letter, and a backup of it is kept until the contest is over.</p>
+    </details>
+    <p class="small" id="real">This is a real Linux machine with real files, so the damage is real too. Sound on, if you can.</p>
   </form>
   <div id="wait" hidden role="status"><p class="said" id="ahead"></p><p id="rather" hidden>Rather not wait? <a href="replay/">Play the replay</a>. It runs in your browser.</p></div>
 </div><div id="march" aria-hidden="true"></div></main>
 <section id="round" hidden>
-  <div id="top"><p id="say" role="status"></p><div class="row" style="margin:0;flex-wrap:nowrap"><span id="left"></span><button class="quiet" id="enough">That's enough</button></div></div>
+  <div id="top"><div class="talk plug"><canvas width="22" height="24" aria-hidden="true"></canvas><p id="say" role="status"></p></div><p id="score"><b id="count">0</b> of 16 broken</p><p id="left"></p><button class="quiet" id="enough">That's enough</button></div>
   <div id="room"><iframe id="dad" title="Dad's computer"></iframe><div id="notes" hidden>
     <div id="helper"><p class="wa" aria-hidden="true">Mr Plug is helping!!!</p><div class="plug"><canvas width="22" height="24" aria-hidden="true"></canvas><p class="bubble" id="bubble" role="status"></p></div></div>
     <div id="log"></div>
@@ -127,11 +139,12 @@ const nap = ms => new Promise(r => setTimeout(r, ms))
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches
 const VIDEO = 'https://ritamgit-alt.github.io/i-didnt-touch-anything/demo.mp4'      // one real round, filmed on the real machines
 const CODE = 'https://github.com/ritamgit-alt/i-didnt-touch-anything'                                             // the link to the code, once it is public
-let line = '', phase = '', told = 0, telling = false, last = null, model = null, asked = 0, near = null, spoken = false, like = null, sound = new Audio(), sent = null
+let line = '', phase = '', told = 0, telling = false, last = null, model = null, asked = 0, near = null, spoken = false, like = null, sound = new Audio(), sent = null, ended = false, came = false, own = false, more = null, pressed = 0
 const BY_HEART = 'similar letters'                        // memory.NAME: what decided, when no AI answered
 const bubble = text => { $('bubble').textContent = text }
+const add = (...x) => more ? more.before(...x) : $('log').append(...x), aside = (...x) => more.append(...x)      // aside: for whoever asks how he did it
 function tell(...x) {                                       // show the new part, from its top if it is a long one
-  $('log').append(...x); const n = $('notes'), roof = $('helper').offsetHeight, a = x[0], z = x.at(-1)
+  add(...x); const n = $('notes'), roof = $('helper').offsetHeight, a = x[0], z = x.at(-1)
   n.scrollTo({ top: Math.min(a.offsetTop - roof - 14, Math.max(n.scrollTop, z.offsetTop + z.offsetHeight + 16 - n.clientHeight)), behavior: calm ? 'auto' : 'smooth' })
 }
 const dad = m => { sent = m; $('dad').contentWindow?.postMessage(m, location.origin) }
@@ -164,6 +177,17 @@ LLLKKPPPPPPPPPPPPPPKLL
 ......GG...GG...GG....
 ...........GG.........`.split('\n'), INK = { K: '#000', P: '#ff2fa0', W: '#fff', R: '#c8102e', Y: '#ffd23f', L: '#6bff3d', B: '#1746d1', G: '#8b8b8b' }
 let mood = 0
+
+// What Mr Plug says as each thing goes. The desktop reports what is broken every time it draws itself.
+const OH = { shopping: 'He’s got a Shopping Buddy!', weather: 'A Weather Bar! He has a window!', penguins: 'Penguins! Everywhere!', won: 'He thinks he’s won a cruise!', niceman: 'There’s a stranger on his computer!', scan: '4,812 viruses! All made up!', bank: 'That is NOT the bank!', tidy: 'All his photos are in the bin!',
+  faster: 'Those aren’t photos any more!', drag: 'Where’s he put that letter?', again: 'Now there are five letters!', fill: 'You can’t download memory!', picture: 'Dog! Wall to wall dog!', bigger: 'I can read that from here!', recipes: 'Recipes! That one’s actually his!', unplug: 'He’s pulled me out of the wall!' }
+const ALL = Object.keys(OH).length, broke = new Set()
+addEventListener('message', e => {
+  if (e.origin !== location.origin || e.source !== $('dad').contentWindow || !Array.isArray(e.data?.broken)) return
+  const now = e.data.broken.filter(k => k in OH && !broke.has(k)); if (!now.length) return
+  now.forEach(k => broke.add(k)); $('count').textContent = broke.size; $('count').classList.remove('up'); void $('count').offsetWidth; $('count').classList.add('up')
+  if (phase === 'playing') $('say').textContent = came && !own && now.includes('penguins') ? (own = true, 'Nobody pressed that! They let themselves in!') : broke.size === ALL - 1 && !broke.has('unplug') ? 'Only the plug left! Pull it!' : OH[now.at(-1)]
+})
 function drawPlug() {
   const shut = mood % 7 === 5 || $('notes').classList.contains('hush'), wide = mood % 2 && !$('notes').classList.contains('hush')
   for (const c of document.querySelectorAll('.plug canvas')) { const g = c.getContext('2d'); g.clearRect(0, 0, 22, 24)
@@ -194,40 +218,43 @@ function rows(list) {
 }
 
 async function show(e) {
-  if (e.step === 'copied') { bubble(e.desktop_was_answering ? 'I’ve made a copy of his computer to practise on!' : 'It was unplugged at the wall! I’m a plug. I took that personally.'); await nap(1100) }
+  if (e.step === 'copied') { bubble(e.desktop_was_answering ? 'I’ve made a copy of his computer to practise on!' : 'It was unplugged at the wall! I’m a plug. I took that personally.'); await nap(900) }
   if (e.step === 'found') {
-    const n = e.changes.length, came = e.own ? ' The penguins let themselves in.' : ''
-    bubble(!e.pressed ? 'He really didn’t touch anything!' + came : `You pressed ${some(e.pressed, 'thing')}! ${cap(some(n, 'file'))} changed!` + came); if (e.own) look(); await nap(1700)
+    const n = e.changes.length, came = e.own ? ' The penguins let themselves in.' : ''; pressed = e.pressed
+    bubble(!e.pressed ? 'He really didn’t touch anything!' + came : `${cap(some(n, 'file'))} changed!` + came); if (e.own) look(); await nap(1300)
   }
   if (e.step === 'sorted') {
     last = e.changes; model = e.model; near = e.near; like = e.like; const mine = last.filter(c => c.by !== 'rule'), rest = groups(last.filter(c => c.by === 'rule')); asked = mine.length
     bubble(e.near ? 'I’ve never read that one before! I’ll go by the nearest letter I know!' : model === BY_HEART ? 'The AI’s busy! I’ll go by the letters I’ve practised on!' : model ? 'I’ve read his letter, to see what’s his!' : 'My rules can sort most of this!')
     if (mine.length) {
       const c = card(model ? 'Because of what he wrote' : 'From a fixed list', '')
-      c.append(el('p', e.near ? `The AI has never seen your sentence. This is what it said about the nearest one it has: “…was ${e.near}.”` : model === BY_HEART ? 'The AI is having a lie down, so I went by the three practice letters most like his.' : model ? 'The AI read his letter and decided these.' : window.REPLAY ? 'The replay has no AI answer for a sentence like yours, so a fixed list decided these.' : 'The AI is having a lie down, so a fixed list decided these.'), rows(groups(mine))); if (like) c.append(el('p', `The most similar letter I’ve practised on: “${like}.”`, 'like')); tell(c)
+      c.append(el('p', e.near ? `The AI has never seen your sentence. This is what it said about the nearest one it has: “…was ${e.near}.”` : model === BY_HEART ? 'The AI is having a lie down, so I went by the three practice letters most like his.' : model ? 'The AI read his letter and decided these.' : window.REPLAY ? 'The replay has no AI answer for a sentence like yours, so a fixed list decided these.' : 'The AI is having a lie down, so a fixed list decided these.'), rows(groups(mine))); tell(c)
     }
     if (rest.length) { const d = el('details'); d.append(el('summary', `${mine.length ? 'And' : 'My rules settled'} ${some(rest.length, mine.length ? 'other thing' : 'thing')}${mine.length ? ' my rules settled' : ''}`), rows(rest)); tell(card(null, '', d)) }
-    await nap(4000)
+    await nap(3200)
   }
-  if (e.step === 'practised') { bubble('I tried the repair on the copy first. It works!'); await nap(1100) }
+  if (e.step === 'practised') { bubble('I tried the repair on the copy first. It works!'); await nap(800) }
   if (e.step === 'restored') {
     $('notes').classList.add('hush'); drawPlug(); $('say').textContent = 'Computer restored.'; look({ letter: true })
     const p = el('p', null, 'card moment'); p.id = 'moment'; p.setAttribute('role', 'status'); p.append('The best thing about this Christmas was ', el('span', '', 'gap'), '.')
-    bubble('Computer restored. But his letter is back to how it was before he sat down.'); tell(p); await nap(3000)
+    bubble('Computer restored. But his letter is back to how it was before he sat down.'); tell(p); await nap(2200)
   }
   if (e.step === 'fixed') {
     const p = $('moment'), s = el('span', '', 'back'); p.querySelector('.gap').replaceWith(s)
     if (calm) s.textContent = line; else for (const c of line) { s.textContent += c; await nap(Math.min(60, 1600 / line.length)) }
     look({ letter: true, line, likes: model ? last.filter(c => c.by !== 'rule' && c.verdict === 'dad').map(c => label(c.path)) : [] })
-    bubble('I’d kept a copy before I started.'); await nap(2800)
-    $('notes').classList.remove('hush'); $('notes').scrollTop = p.offsetTop - $('helper').offsetHeight - 14; $('say').textContent = 'Nothing you did, Dad.'; bubble('All done! Nothing he did!')
+    bubble('I’d kept a copy before I started.'); await nap(1500)
+    $('notes').classList.remove('hush'); $('say').textContent = 'Nothing you did, Dad.'; bubble('All done! Nothing he did!')
     const g = groups(last), away = g.filter(c => !stays(c.verdict)).length, ask = g.filter(c => c.verdict === 'not sure').length
-    tell(card('To Dad', 'phone', el('p', 'All fixed, Dad. Nothing you did. Your letter to Joan is safe.'))); await nap(1500)
-    spoken = e.said.live; play(e.said.file); tell(card('Dad', 'phone', el('p', '“' + e.said.text.replaceAll('\'', '’') + '”'))); await nap(1500); await Promise.race([nap(9000), new Promise(r => { if (sound.paused || sound.ended) r(); else sound.onended = r })]); await nap(900)
-    tell(card('To the family', '', el('p', 'He’s fine. ' + (away ? `I took away ${some(away, 'thing')} and kept what’s his.` : 'There was nothing to take away.') + (ask ? ` I left ${some(ask, 'thing')} for you to ask him about.` : '') + (last.some(c => c.verdict === 'danger') ? ' Someone was after his money or his screen, so please ring him about that.' : '') + ' I told him it was nothing he did.'))); await nap(2200)
+    const kept = model ? last.filter(c => c.by !== 'rule' && c.verdict === 'dad').map(c => label(c.path)) : [], names = kept.length > 1 ? kept.slice(0, -1).join(', ') + ' and ' + kept.at(-1) : kept[0]
+    const c = card(!pressed ? 'You didn’t touch anything. For once.' : broke.size === ALL ? `All ${ALL}. You broke everything!` : `You broke ${broke.size} of ${ALL} things.`, 'result',
+      el('p', 'Fixed. ' + (kept.length ? `${names} stayed, because of what Dad wrote.` : 'Nothing in his letter saved the junk, so it’s all gone.')), el('p', 'Dad: “' + e.said.text.replaceAll('\'', '’') + '”', 'quote'))
+    $('count').textContent = 0; tell(c); $('notes').scrollTop = c.offsetTop - $('helper').offsetHeight - 14; spoken = e.said.live; play(e.said.file)
+    more = el('details'); more.id = 'more'; more.append(el('summary', 'How did he do that?')); $('log').append(more)
+    aside(card('What he told the family', '', el('p', 'He’s fine. ' + (away ? `I took away ${some(away, 'thing')} and kept what’s his.` : 'There was nothing to take away.') + (ask ? ` I left ${some(ask, 'thing')} for you to ask him about.` : '') + (last.some(c => c.verdict === 'danger') ? ' Someone was after his money or his screen, so please ring him about that.' : '') + ' I told him it was nothing he did.'))); await nap(1200)
   }
   if (e.step === 'noted' && e.lines.length) {
-    look(); const ul = el('ul'); ul.append(...e.lines.map(l => el('li', l))); tell(card('From my notebook on Dad', 'book', ul, el('p', window.REPLAY ? 'Play again in this browser and I’ll remember.' : 'Everyone who visits is the same Dad, so I remember all of you.'))); await nap(1800)
+    look(); const ul = el('ul'); ul.append(...e.lines.map(l => el('li', l))); aside(card('From my notebook on Dad', 'book', ul, el('p', window.REPLAY ? 'Play again in this browser and I’ll remember.' : 'Everyone who visits is the same Dad, so I remember all of you.')))
   }
   if (e.step === 'report') {
     const file = (name, text) => { const d = el('details'); d.append(el('summary', name), el('pre', text)); return d }, live = !window.REPLAY
@@ -238,9 +265,9 @@ async function show(e) {
       if (!live) { const k = el('button', 'Bin it'); k.setAttribute('aria-label', 'Bin ' + name); k.onclick = async () => { const { gone } = await (await fetch('bin', { body: b })).json(); k.textContent = gone ? 'Fetch it back' : 'Bin it'; t.classList.toggle('gone', gone); look(); bubble(gone ? 'All right! I’ve taken it off his screen!' : 'Back up it goes!') }; r.append(k) }
       c.append(r)
     }
-    tell(c); await nap(2600)
+    aside(c)
   }
-  if (e.step === 'logged') tell(card(null, '', el('p', `Logged with WorkOS: what I did with ${e.things === 1 ? 'the one thing' : 'each of the ' + e.things + ' things'} that had changed, and who decided. It gives me no way to edit that later.`)))
+  if (e.step === 'logged') aside(card(null, '', el('p', `Logged with WorkOS: what I did with ${e.things === 1 ? 'the one thing' : 'each of the ' + e.things + ' things'} that had changed, and who decided. It gives me no way to edit that later.`)))
   if (e.step === 'broken') {
     $('notes').classList.remove('hush'); $('say').textContent = 'I couldn’t fix all of it.'; last = null
     if (e.put_back) { look(); bubble('Something went wrong in the repair, so I put his computer back to its last good day. His letter is safe.') }
@@ -267,14 +294,14 @@ function screen(p) {
   phase = p
   $('door').hidden = p !== 'door' && p !== 'waiting'; $('round').hidden = !$('door').hidden; $('form').hidden = p !== 'door'; $('wait').hidden = p !== 'waiting'
   document.title = p === 'playing' ? 'Your turn to be Dad' : p === 'waiting' ? 'Waiting to be Dad' : 'I didn’t touch anything'
-  if (p === 'playing') { $('say').textContent = 'He’s only going to have a quick look.'; $('dad').src = 'dad/'; $('dad').focus() }
+  if (p === 'playing') { $('say').textContent = 'Press anything! Break it all!'; $('dad').src = 'dad/'; $('dad').focus() }
   if (p === 'repairing') { $('left').textContent = ''; $('enough').hidden = true; $('say').textContent = 'One new voicemail.'; $('room').classList.add('fixing'); $('notes').hidden = false; dad('lock'); bubble('Don’t worry, Dad! Mr Plug is here!') }
 }
 async function tick() {
   let m; try { m = await (await fetch('me', { cache: 'no-store' })).json() } catch { return setTimeout(tick, 1500) }
   if (m.line) line = m.line
   if (m.phase === 'waiting') { if (phase !== 'waiting') screen('waiting'); $('ahead').textContent = !m.ready ? 'His computer is warming up. It’s usually less than a minute.' : m.ahead ? (m.ahead === 1 ? '1 person is' : m.ahead + ' people are') + ' ahead of you. A minute or two each.' : 'He’s just sitting down.'; $('rather').hidden = !m.replay }
-  if (m.phase === 'playing') { if (phase !== 'playing') screen('playing'); $('left').textContent = m.left; if (m.arrived && !came) { came = true; look('arrived') } }
+  if (m.phase === 'playing') { if (phase !== 'playing') screen('playing'); $('left').textContent = m.left + 's'; if (m.arrived && !came) { came = true; look('arrived') } }
   if (m.phase === 'repairing' || m.phase === 'done') {
     if (phase !== 'repairing') { screen('repairing'); tell(card('One new voicemail', 'phone', el('p', '“' + ['The computer’s gone funny. I didn’t touch anything.', 'It’s only me. It was like this when I sat down.', 'It’s doing the thing again. I haven’t touched it. Well, I touched it, but not like that.', 'There are penguins. I don’t know how penguins got in.', 'Quick question. If a computer says I’ve won something, have I?'][m.voicemail - 1] + '”'))); play('vm' + m.voicemail + '.mp3') }
     if (!telling && told < m.events.length) { telling = true; (async () => { while (told < m.events.length) await show(m.events[told++]); telling = false })() }
@@ -283,20 +310,19 @@ async function tick() {
   if (m.phase === 'over') { if (phase === '') { $('no').textContent = 'Your browser is blocking cookies. The game needs one to know when it’s your turn.'; $('go').disabled = false } else if (phase === 'waiting') { screen('door'); $('go').disabled = false; $('no').textContent = 'We lost your place. Try again.' } else if (phase === 'playing') again(); else if (!telling) end(); return }
   setTimeout(tick, 500)
 }
-let ended = false, came = false
 function end() {
-  if (ended) return; ended = true; const again_ = el('button', 'Be Dad again'); again_.onclick = again
+  if (ended) return; ended = true; const again_ = el('button', last && broke.size < ALL ? `Try for all ${ALL}` : 'Be Dad again'); again_.onclick = again
   if (!last) return tell(again_)
-  if (asked && (model && model !== BY_HEART || window.REPLAY)) { const b = el('button', 'Same mess, different letter'), box = card('What if he’d written something else?', '', b); b.onclick = () => different(b, box); tell(box) }
+  if (asked && (model && model !== BY_HEART || window.REPLAY)) { const b = el('button', 'Same mess, different letter'), box = card('What if he’d written something else?', '', b); b.onclick = () => different(b, box); add(box) }
   const how = card('What just happened', ''), p = x => how.append(el('p', x)), ruled = last.length - asked
   p(window.REPLAY ? 'This was the replay: a pretend computer in your browser. The live one is a real Linux machine with real files, on Fly.io Sprites. Dad is made up in both.' : 'That was a real Linux machine with real files, on Fly.io Sprites. Dad is made up.')
   p((window.REPLAY ? 'In the live one, ' : '') + 'Mr Plug is an agent on a second machine. He compares every file, tries the repair on a copy, and only then touches Dad’s.')
   p(model === BY_HEART ? 'No AI answered, so he went by similar letters he has practised on.' : model ? `The AI (${model}, through a Sprites connector${window.REPLAY ? ', recorded earlier' : ''}${near ? ', for the nearest sentence it has seen' : ''}) decided ${some(asked, 'file')} from the letter.${ruled ? ` Fixed rules settled the other ${ruled === 1 ? 'one' : ruled}.` : ''}` : 'The AI only gets the files his letter could settle. Fixed rules do the rest.')
-  if (like) p(`He found the similar letter with Pinecone, through another connector${window.REPLAY ? ', recorded earlier' : ''}.`)
+  if (like) p(`The most similar letter he has practised on: “${like}.” He found it with Pinecone, through another connector${window.REPLAY ? ', recorded earlier' : ''}.`)
   if (spoken) p('Dad’s last answer was spoken as you waited, by Deepgram, through a connector too.')
   if (window.REPLAY) { const a = el('a', 'read a real one'), q = el('p', 'In the live one he also files a report in the family’s Box folder and logs the repair with WorkOS: '); a.href = CODE + '/blob/main/real-round-2026-12-30.md'; q.append(a, '.'); how.append(q) }
   if (CODE) { const a = el('a', 'See the code'); a.href = CODE; how.append(a) }
-  tell(how, again_)
+  add(again_); aside(how); const c = document.querySelector('.result'); if (!more.open) $('notes').scrollTo({ top: c.offsetTop - $('helper').offsetHeight - 14, behavior: calm ? 'auto' : 'smooth' })
 }
 async function again() { try { await fetch('enough', { method: 'POST', body: 'leave' }) } catch {} location.reload() }
 
@@ -306,10 +332,11 @@ $('form').onsubmit = async e => {
   try { const r = await fetch('start', { method: 'POST', body: JSON.stringify({ line }) }), j = await r.json(); if (!r.ok) throw Object.assign(Error(j.error), j); tick() } catch (x) { $('no').textContent = x.message; if (x.replay) { const a = el('a', 'Play the replay instead'); a.href = x.replay; $('no').append(' ', a, '.') } $('go').disabled = false }
 }
 for (const l of ['my new Shopping Buddy', 'the grandkids singing', 'always knowing if it’s cloudy']) { const b = el('button', l); b.type = 'button'; b.onclick = () => { if ($('go').disabled) return; $('line').value = l.replace('’', "'"); $('form').requestSubmit() }; $('ideas').append(b) }
+$('line').oninput = () => { $('wrote').textContent = $('line').value.trim() || 'those dancing penguins' }
 if (window.REPLAY) {
-  $('real').textContent = 'You get 30 seconds on his computer. Sound on, if you can. Nothing you write leaves this page.'
-  const p = el('p', 'This is the replay. The computer is a pretend one inside your browser, so there’s no queue. The live version does this to a real machine. The AI’s answers are real ones, recorded earlier. If you make up your own sentence, it uses the nearest one it has seen and tells you which.'); p.id = 'pretend'; $('form').append(p)
-  const top = el('p', 'This is a replay. '), a = el('a', 'Watch the real machines'); top.id = 'short'; a.href = VIDEO; top.append(a, '.'); $('form').prepend(top)
+  const a = el('a', 'Watch the real machines'); a.href = VIDEO
+  $('real').replaceChildren('This is a replay: a pretend computer in your browser. Sound on, if you can. ', a, '.')
+  $('private').textContent = 'Nothing you write leaves this page. The AI’s answers are real ones, recorded earlier. If you make up your own sentence, it uses the nearest one it has seen and tells you which.'
 }
 $('enough').onclick = () => fetch('enough', { method: 'POST' })
 $('dad').onload = () => { if (phase === 'repairing') { const m = sent; dad('lock'); if (m !== 'lock') dad(m) } }

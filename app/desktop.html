@@ -116,6 +116,8 @@ const el = (tag, text, cls) => { const e = document.createElement(tag); if (text
 const shut = new Set(); const waiting = new Set(); let stuck = null, seen = null, after = {}, uninvited = false, queue = Promise.resolve(), locked = false
 const file = p => p.split('/').map(encodeURIComponent).join('/')
 
+const broken = (...what) => { if (parent !== window) parent.postMessage({ broken: what }, location.origin) }     // the page around this one keeps the score
+
 function pop(key, title, lines, bad) {
   if (shut.has(key)) return
   const w = el('section', null, 'win pop' + (bad ? ' bad' : '')), h = el('h2'), x = el('button', '×')
@@ -165,7 +167,7 @@ function draw(s) {
     const n = (s.notes || {})[b.dataset.do]; b.disabled = !!done[b.dataset.do] || waiting.has(b.dataset.do); b.querySelector('.sticky')?.remove()
     if (n) b.append(el('span', n, 'sticky' + (stuck && stuck[b.dataset.do] !== n ? ' new' : '')))
   })
-  stuck = s.notes || {}
+  stuck = s.notes || {}; broken(...Object.keys(done).filter(k => done[k]))
 }
 
 async function look() {
@@ -175,7 +177,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-do]'), what = b?.dataset.do; if (!b || waiting.has(what) || locked) return
   waiting.add(what); b.disabled = true                      // quick clicks wait their turn instead of being lost
   queue = queue.then(async () => {
-    if (!locked) try { await fetch('do/' + what, { method: 'POST' }) } catch {}
+    if (!locked) try { const r = await fetch('do/' + what, { method: 'POST' }); if (r.ok && what === 'unplug') broken(what) } catch {}
     waiting.delete(what); if (what === 'unplug') setTimeout(look, 1500); else await look()
   })
 })

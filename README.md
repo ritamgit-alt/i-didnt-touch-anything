@@ -4,13 +4,13 @@
 
 **[Play the replay](https://ritamgit-alt.github.io/i-didnt-touch-anything/)**. It runs in your browser and takes about a minute.
 
-**[Watch a real repair](https://ritamgit-alt.github.io/i-didnt-touch-anything/demo.mp4)**. About a minute, filmed on the real machines and cut for length. A script moves the pointer. The voice is an ElevenLabs copy of mine.
+**[Watch a real repair](https://ritamgit-alt.github.io/i-didnt-touch-anything/demo.mp4)**. About a minute, filmed on the real machines and cut for length. A script moves the pointer. The voice is an ElevenLabs copy of mine. The start page, the score and the ending were made simpler after it was filmed.
 
 ![Dad's desktop full of toolbars and penguins](docs/preview.png)
 
 Mr Plug is a personal agent that looks after one person's computer. When it gets wrecked, he reads that person's letter to work out which mess is theirs, practises the repair on a copy, then fixes the real one.
 
-Dad is made up, so you can be the one who wrecks it. You finish a sentence in his letter to his sister, then get 30 seconds: toolbars, penguins, a man who rang about a virus.
+Dad is made up, so you can be the one who wrecks it. You get 30 seconds and 16 things to break: toolbars, penguins, a man who rang about the computer. You can change a sentence in his letter to his sister first.
 
 ## Same mess, different letter
 
@@ -35,7 +35,7 @@ It uses three [Fly.io Sprites](https://sprites.dev), which are small Linux machi
 5. Restore Dad's computer. For a moment the letter is there but his sentence is gone.
 6. Put back what's his, and check again.
 
-**[The record of one real round](real-round-2026-12-30.md)** shows the times, the files and the report Mr Plug filed. It is the round in the video. The repair took 8.0 seconds. There is also an 8-second pause while the sentence is missing. That pause is there on purpose, so you can see it.
+**[The record of one real round](real-round-2026-12-30.md)** shows the times, the files and the report Mr Plug filed. It is the round in the video. The repair took 8.0 seconds. There was also an 8-second pause while the sentence was missing. That pause is there on purpose, so you can see it, and it has since been cut to about four seconds.
 
 ## The AI doesn't get the last word
 
@@ -65,7 +65,7 @@ Don't read too much into it. Another AI wrote the letters, I wrote the answer ke
 ## Connectors
 
 - **Groq**, as a custom API connector, for the AI. The key never touches a machine.
-- **Pinecone** is Mr Plug's memory: 87 practice letters, searched by meaning. The page shows the one most like today's. If no AI answers, the nearest three decide what's Dad's. On [49 new sentences](app/check_letters.json) that got [47 right](memory-test-2026-12-29.txt), and the fixed list 35. They were short and clear, another AI wrote most of them, and I wrote the answers. A visitor's sentence is only used to search, never saved there.
+- **Pinecone** is Mr Plug's memory: 87 practice letters, searched by meaning. At the end, **How did he do that?** shows the one most like today's. If no AI answers, the nearest three decide what's Dad's. On [49 new sentences](app/check_letters.json) that got [47 right](memory-test-2026-12-29.txt), and the fixed list 35. They were short and clear, another AI wrote most of them, and I wrote the answers. A visitor's sentence is only used to search, never saved there.
 - **Deepgram** is Dad's voice. When the repair is done he answers out loud, and what he says depends on what was kept. In the live version Deepgram speaks it while you wait. If it's slow, a saved clip of the same words plays. Dad's answer in the video is the live voice. The voicemails and the replay use saved clips. Nothing a visitor writes is sent to be spoken.
 - **Box** is the family's folder. After each repair Mr Plug files a report there and updates his notebook. Every sticky note he leaves on Dad's screen gets a file too. Delete the file and the note comes off. The replay has a pretend folder where you can try that.
 - **WorkOS**, as a custom API connector, keeps the safety record. Mr Plug can change a whole computer, so somebody else should hold the list of what he did. Every repair becomes one Audit Logs event: each thing that had changed, what he did with it, and whether a rule or the AI decided. WorkOS has no call to edit an event. It isn't tamper-proof, because the same key could delete the whole account it's kept under. [A real one is here](real-round-2026-12-30.md#what-workos-logged).

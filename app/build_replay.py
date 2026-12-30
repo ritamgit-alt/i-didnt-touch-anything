@@ -7,7 +7,7 @@ import json, os, shutil, statistics, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); os.environ["DAD_ROOT"] = os.path.join(tempfile.mkdtemp(), "Dad")
 import art, box, desk, desktop as t, notebook, repair as r, voice
 
-STEPS = {"copied": 2.1, "found": 5.4, "sorted": 5.7, "practised": 5.9, "restored": 8.9, "fixed": 16.3, "noted": 16.4}     # seconds, the middle of six real rounds on 26 December
+STEPS = {"copied": 2.1, "found": 5.4, "sorted": 5.7, "practised": 5.9, "restored": 8.9, "fixed": 13.3, "noted": 13.4}     # seconds, the middle of six real rounds on 26 December, with the pause cut from 7 seconds to the 4 it is now
 
 # A sentence the AI never saw gets its answers for the nearest one it did see, and the page says which. First match wins.
 NEAR = [(["zoo", "real penguin", "film"], "the grandkids singing"), (["penguin"], "those dancing penguins"), (["shopping buddy", "toolbar"], "my new Shopping Buddy"),

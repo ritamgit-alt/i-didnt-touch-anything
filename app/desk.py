@@ -14,7 +14,7 @@ from notebook import Notebook
 HERE = os.path.dirname(os.path.abspath(__file__))
 DAD_HOST = "http--dads-computer--default.sprite.internal"
 PLAY, ADMIRE, GONE = 30, 75, 20                          # seconds to ruin it, to enjoy the repair, and before we call a player gone
-ARRIVE, HUSH, SHOWN = 12, 7, 13                          # when the penguins let themselves in, how long the letter stays without its line, and the soonest it may come back, so the page has shown it going
+ARRIVE, HUSH, SHOWN = 12, 4, 11                          # when the penguins let themselves in, how long the letter stays without its line, and the soonest it may come back, so the page has shown it going
 OTHER = ("those dancing penguins", "the grandkids singing")      # the other letter: one keeps the penguins, one doesn't
 LOST = 90                                                # someone waiting gets longer: browsers let a hidden tab speak once a minute
 PER_HOUR, PER_DAY, MAX_QUEUE = 3, int(os.environ.get("ROUNDS_A_DAY", 40)), 12
