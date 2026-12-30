@@ -74,7 +74,7 @@ Don't read too much into it. Another AI wrote the letters, I wrote the answer ke
 
 - Dad is made up. So is everyone in his contacts.
 - The replay is a pretend computer inside your browser, and nothing you type leaves the page. The AI's answers are real ones, recorded earlier. If you make up a sentence, it uses the nearest one the AI has seen and tells you which.
-- The live version uses real machines. It runs on a small free allowance that ends around 2 January, so it may be asleep or stopped. That is why there is a replay.
+- The live version uses real machines. It isn't open to the public, because it runs on a small free allowance that ends around 2 January. That is why there is a replay.
 - The plan was written before Hack-mas. All the code was written during it.
 
 ## Try it yourself
